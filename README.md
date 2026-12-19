@@ -1,65 +1,106 @@
-# Pip 🐝 a cute screen-time pet
+# Pip: a screen-time pet 🐝
 
-A little blocky pet that lives in the corner of your screen and looks after you:
+A small pet that lives in the corner of your screen. It reminds you to drink water, rest your eyes and go to bed, and it gets sad, then angry, when you doomscroll. Every good habit makes it dance.
 
-- 💧 **Drink water**: every hour (you choose) the pet gets thirsty. Press 💧 or <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd> when you drink and it **dances**. Daily goal + streak.
-- 👀 **Rest your eyes**: after 20 minutes of screen time it gets tired eyes. Look away for 20 seconds and it notices by itself, or click it for a guided 20-second eye break.
-- 📵 **Doomscrolling**: it sees which app or website is in front (TikTok, Instagram, Reels, Shorts, Reddit, X…). 15 minutes in, it gets sad. Close it and it cheers.
-- 🌙 **Go to sleep**: after your bedtime it yawns and tells you to sleep. 45 minutes later it gets sad about it.
-- 🙆 **Stretch**: press 🙆 after a break. Dance again.
-- ⭐ **Stars and hats**: every good habit earns a star. Spend them on 8 hats in the hat shop.
-- 🏠 **Pip's room**: today's numbers, the last 7 days, pets, hats and all settings.
-- 💤 Snooze for meetings or exams. Starts with your computer. Only ever one Pip running.
+Pip is free and open source. It runs on **macOS** and **Windows** (Linux builds from source), keeps everything on your own computer, and has no account, no ads and no tracking.
 
-**9 pets**: Shehdi the bee, Gul the flower, Pip the marshmallow, Chai the tea cup, Mano and Billo the cats, Barfi the penguin, Chippy the computer chip, Khumbi the mushroom.
-**2 styles**: blocky 3D (made of little cubes, Minecraft style) or flat pixel. **Grounds**: lilac, grass block, snow block, sand block, stone block or none. 3 sizes.
-All our own characters. Everything stays on your computer. No account, no internet, no tracking.
+![Nine pets in four styles](docs/styles.png)
 
-**Using it:** drag the pet to move it. Click it to give it a pat. Hover over it for the buttons. Right-click it (or use the tray / menu-bar icon) for the menu.
+## Download
 
-**On a Mac**, Pip asks once to "control" Safari/Chrome: that only lets it read the open tab's address for the doomscroll check.
+Get the latest installer from **[Releases](../../releases/latest)**:
 
-Made by Atika Labs (Atika + Abdullah). Open source, MIT license.
+| Computer | File |
+|---|---|
+| Windows 10 / 11 | `Pip-…-Windows-setup.exe` |
+| Mac (Apple silicon) | `Pip-…-Mac.dmg` |
+
+The installers aren't signed yet, so the first launch needs one extra step:
+- **Windows:** if SmartScreen appears, click **More info → Run anyway**.
+- **Mac:** right-click Pip in Applications and choose **Open**.
+
+## What Pip does
+
+| When… | Pip… |
+|---|---|
+| you haven't had water for an hour | gets thirsty. Log a glass with 💧 or <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd> and it dances |
+| you've looked at the screen for 20 minutes | gets tired eyes. Look away for 20 seconds (it notices by itself) or click it for a guided eye break |
+| you open Instagram, TikTok, Reels, Shorts, X, Reddit… | gets **sad** straight away |
+| you keep scrolling for **10 minutes** | gets **angry** (stomps, red cheeks, Billo knocks your phone off the table) |
+| you close the app | calms down, cheers and gives you a ⭐ |
+| it's past your bedtime | yawns and tells you to sleep. Much later, it gets sad about it |
+| you're away for 5 minutes | naps until you're back |
+
+![Sad and angry moods](docs/moods.png)
+
+Every good habit earns a ⭐. Spend stars on 8 hats in the Hat Shop.
+
+## Pets and styles
+
+**9 pets:** Shehdi the bee, Gul the flower, Pip the marshmallow, Chai the tea cup, Mano and Billo the cats, Barfi the penguin, Chippy the computer chip and Khumbi the mushroom.
+
+**6 styles:** Soft, Flat, Outline, Glass, Blocky 3D (made of little cubes) and Pixel. Blocky pets can stand on grass, snow, sand or stone blocks. There are three sizes.
+
+![Blocky pets with hats and grounds](docs/blocky.png)
+
+## Pip's room
+
+Open it from the 🏠 button or the menu-bar / tray icon. It shows today's status, activity rings, a timeline of your good habits, a 7-day chart, pets and styles, the Hat Shop, and every setting: reminder times, water goal, bedtime, the doomscroll list and the angry limit.
+
+![Pip's room](docs/room-today.png)
+
+## Using it
+
+- **Drag** the pet anywhere. It remembers the spot.
+- **Click** it to give it a pat. When its eyes are tired, a click starts a 20-second eye break.
+- **Hover** over it for the buttons. **Right-click** it, or use the menu-bar / tray icon, for the menu.
+- **Snooze** reminders for meetings or exams from the menu.
+
+**Mac note:** the first time Safari or Chrome is open, Pip asks to "control" the browser. That only lets it read the address of the open tab, to spot reels. If you say no, Pip only sees app names.
+
+**Privacy:** everything stays in one small file (`pip.json`) on your computer:
+Mac `~/Library/Application Support/com.atikalabs.pip`, Windows `%APPDATA%\com.atikalabs.pip`, Linux `~/.local/share/com.atikalabs.pip`.
 
 ---
 
-## How it's built
+## For developers
 
-| Part | Where | Language |
-|---|---|---|
-| The brain: moods, timers, stars, hats, saving | `src-tauri/src/brain.rs` | Rust |
-| Windows, tray menu, shortcut, start at login | `src-tauri/src/main.rs` | Rust |
-| Doomscroll check: app / window / browser tab in front | `src-tauri/src/activity.rs` | Rust |
-| The pets: 3D cubes, faces, moods | `src/characters.js` | JavaScript |
-| New pets, grounds, hats | `src/extras.js` | JavaScript |
-| Pip's room window | `src/room.html`, `room.js`, `room.css` | HTML/JS/CSS |
-| Tricks and dances | `src/tricks.js` | JavaScript |
-| Showing moods, bubbles, buttons | `src/stage.js`, `src/app.js`, `src/pet.css` | JS + CSS |
+Pip is a [Tauri 2](https://tauri.app) app. The core is **Rust**, and the pets are drawn with HTML, CSS and SVG in the system's own web view, so the installers are about 2 MB.
 
-The app uses [Tauri](https://tauri.app): the Rust part runs natively on macOS, Windows and Linux, and the pet is drawn by the computer's own web view, so the app stays small.
-
-**Working on the art (Atika):** open `src/index.html` straight in Chrome. Without the Rust brain it pretends. Add `?pet=billo&reason=thirsty&style=pixel&ground=grass&hat=crown` to the address to try things (`reason` = happy, thirsty, tired, bedtime, late, doom, away), `&do=drink` for the water dance or `&do=eye` for the eye break. Right-click switches pets. `src/room.html` also opens in Chrome with made-up numbers.
-
-**Running it (needs Rust + Node):**
+| Part | File |
+|---|---|
+| The brain: moods, timers, doomscroll rules, stars, hats, saving | `src-tauri/src/brain.rs` |
+| Which app or website is in front | `src-tauri/src/activity.rs` |
+| Windows, tray menu, shortcut, start at login | `src-tauri/src/main.rs` |
+| Blocky pets, faces, moods | `src/characters.js`, `src/extras.js` |
+| Soft / Flat / Outline / Glass pets | `src/vector.js` |
+| Tricks and dances | `src/tricks.js` |
+| Pet window | `src/index.html`, `src/app.js`, `src/stage.js`, `src/pet.css`, `src/pets.css` |
+| Pip's room | `src/room.html`, `src/room.js`, `src/room.css` |
+| Line icons | `src/icons.js` |
 
 ```sh
 npm install
-npm run dev      # opens Pip, reloads when you change things
-npm run build    # makes the installer for this computer (src-tauri/target/release/bundle)
+npm run dev                   # run Pip, reloads on changes
+npm run build                 # installer for this computer
+cd src-tauri && cargo test    # the brain's rules
 ```
 
-**Tests:** `cd src-tauri && cargo test` checks the brain's rules (thirst, eye breaks, doomscrolling, snooze, hats).
+**Working on the art without building:** open `src/index.html` in a browser. It fakes the brain, so you can add `?pet=billo&style=soft&reason=angry&hat=crown` (`reason` = happy, thirsty, tired, bedtime, late, doom, angry, away) or `&do=drink`. `src/room.html` also opens with made-up numbers.
 
-**Windows installer from a Mac:** needs `brew install llvm lld nsis`, `cargo install cargo-xwin`, `rustup target add x86_64-pc-windows-msvc`, then
+**Windows installer from a Mac:** `brew install llvm lld nsis`, `cargo install cargo-xwin`, `rustup target add x86_64-pc-windows-msvc`, then
 
 ```sh
-export PATH="/opt/homebrew/opt/llvm/bin:/opt/homebrew/opt/lld/bin:$PATH"
-npx tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc
+PATH="/opt/homebrew/opt/llvm/bin:/opt/homebrew/opt/lld/bin:$PATH" \
+  npx tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc
 ```
 
-The installer lands in `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/`.
+Build the Mac app *without* those LLVM folders on `PATH`.
 
-**Linux (and all three at once):** push to GitHub and run the `build` workflow (Actions tab). It builds the Mac `.dmg`, Windows `.msi`/`.exe` and Linux `.deb`/`.AppImage`.
+**All platforms at once:** run the `build` workflow from the Actions tab. It builds the Mac, Windows and Linux installers into a draft release.
 
-Settings and today's counts are saved in `pip.json` in the app's data folder
-(Mac: `~/Library/Application Support/com.atikalabs.pip`, Windows: `%APPDATA%\com.atikalabs.pip`, Linux: `~/.local/share/com.atikalabs.pip`).
+## Credits
+
+Made by **Atika Labs** (Atika + Abdullah). The characters are our own designs: the blocky style is inspired by voxel games, but none of the characters come from one.
+
+MIT license. See [LICENSE](LICENSE).

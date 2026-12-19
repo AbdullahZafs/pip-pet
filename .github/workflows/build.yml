@@ -1,11 +1,9 @@
 # Builds Pip for Mac, Windows and Linux on GitHub's computers.
-# Run it from the Actions tab ("Run workflow") or by pushing a tag like v0.1.0.
+# Run it from the Actions tab ("Run workflow").
 # The installers appear as a draft GitHub Release.
 name: build
 on:
   workflow_dispatch:
-  push:
-    tags: ["v*"]
 
 jobs:
   build:
