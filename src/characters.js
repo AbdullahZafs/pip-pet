@@ -142,6 +142,7 @@ function sprite(id,m){
     [[7,11],[8,11],[11,10],[12,10]].forEach(([a,b])=>px(x,a,b,'#5cbf60'));
     for(let i=5;i<=14;i++)px(x,i,12,'#e89a6e');
     for(let j=13;j<=16;j++)for(let i=6;i<=13;i++)px(x,i,j,rnd(i,j,5)<.2?'#d27a4f':'#e08a5f');}
+  if(typeof SPRITE_EXTRA!=='undefined'&&SPRITE_EXTRA[id])SPRITE_EXTRA[id](x,m); // new pets (extras.js)
   // outline pass
   const im=x.getImageData(0,0,20,18),d=im.data,op=(i,j)=>i>=0&&j>=0&&i<20&&j<18&&d[(j*20+i)*4+3]>0,out=[];
   for(let j=0;j<18;j++)for(let i=0;i<20;i++)if(!op(i,j)&&(op(i-1,j)||op(i+1,j)||op(i,j-1)||op(i,j+1)))out.push([i,j]);

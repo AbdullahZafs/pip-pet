@@ -5,7 +5,7 @@ const chk=tk=>{if(tk!==trickTok)throw 'cancel'};
 const wait=(ms,tk)=>new Promise(r=>setTimeout(r,ms)).then(()=>chk(tk));
 function an(el,frames,ms,tk,ease){const a=el.animate(frames,{duration:ms,easing:ease||'ease-in-out',fill:'forwards'});RUN.push(a);return a.finished.then(()=>chk(tk),()=>{throw 'cancel'})}
 const say=t=>showBubble(t,true);
-const setFace=n=>{if(faceEl)faceEl.style.backgroundImage=`url(${faceURL(cur,n)})`};
+const setFace=n=>{if(faceEl)faceEl.style.backgroundImage=`url(${faceURL(cur,n)})`;drawPixel(n)};
 function prop(t){const p=g(view,t);PROPS.push(p);return p}
 function resetRig(){RUN.forEach(a=>{try{a.cancel()}catch(e){}});RUN=[];PROPS.forEach(p=>p.remove());PROPS=[];stage.style.removeProperty('--flap');
   if(RIG)RIG.legs.forEach(l=>l.parentNode.style.visibility='')}
@@ -217,5 +217,33 @@ const FLOWER_TRICKS={
     await an(FL.plant,[{transform:'rotateZ(10deg)'},{transform:'rotateZ(0deg) scale3d(1,1.25,1)'},{transform:'scale3d(1,1,1)'}],800,tk,'ease-out');
     fx('star');fx('star');fx('love');
     say('now you drink some water too 💧');await wait(1700,tk);
+  }}
+};
+
+/* Tricks any pet can do (they move the whole pet), used by the pets without
+   their own tricks and by the flat pixel style. */
+const GENERIC_TRICKS={
+  dance:{label:'💃 Dance',async run(tk){
+    setFace('party');say(pick(['dance time! 💃','watch my moves!','la la la 🎶']));
+    const fr=[];for(let i=0;i<=8;i++)fr.push({transform:T({x:i%2?1.2:-1.2,y:i%2?2.2:0,rz:i%2?-10:10})});
+    await an(ANIM,fr,1700,tk,'ease-in-out');
+    await an(ANIM,[{transform:T()},{transform:T({y:3,ry:180})},{transform:T({ry:360})}],750,tk);
+    await an(ANIM,[{transform:T()},{transform:T({y:4.5,sy:1.08})},{transform:T({sy:.9})},{transform:T()}],600,tk,'ease-out');
+    say('ta-daa! ✨');fx('star');fx('love');await wait(900,tk);
+  }},
+  hop:{label:'🐸 Boing',async run(tk){
+    setFace('happy');say('boing boing!');
+    for(let i=0;i<3;i++){await an(ANIM,[{transform:T({sy:.85})},{transform:T({y:3.5,sy:1.1})},{transform:T({sy:.9})},{transform:T()}],560,tk,'ease-out')}
+    await wait(500,tk);
+  }},
+  spin:{label:'🌀 Spin',async run(tk){
+    setFace('party');say('wheeee!');
+    await an(ANIM,[{transform:T()},{transform:T({ry:720,y:1.5})},{transform:T({ry:720})}],1300,tk);
+    setFace('dizzy');say('the room is spinning 😵‍💫');fx('star');await wait(1300,tk);
+  }},
+  peek:{label:'👀 Look around',async run(tk){
+    setFace('smug');say(pick(['what\'s over there? 👀','hmm…','is someone there?']));
+    await an(ANIM,[{transform:T()},{transform:T({ry:-35})},{transform:T({ry:-35})},{transform:T({ry:35})},{transform:T({ry:35})},{transform:T()}],2200,tk);
+    setFace('happy');await wait(600,tk);
   }}
 };

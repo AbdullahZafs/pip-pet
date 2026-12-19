@@ -1,13 +1,32 @@
-/* The stage: builds the chosen pet in 3D, sets its mood and floats little icons.
-   Adapted from Pip-Characters.html for a small see-through window. */
+/* The stage: builds the chosen pet (blocky 3D or flat pixel), sets its mood
+   and floats little icons. Adapted from Pip-Characters.html. */
 const stage=document.getElementById('stage'),view=document.getElementById('view'),bubble=document.getElementById('bubble');
 let cur='bee',mood='happy',baseMood='happy',rx=-14,ry=-24,loveTimer=null,fxTimer=null;
+/* look settings, filled in from the Rust brain */
+const PET={style:'blocky',ground:'lilac',size:'m',hat:null};
+let pixImg=null;
 
-function applyView(){view.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`}
+function applyView(){view.style.transform=PET.style==='pixel'?'none':`rotateX(${rx}deg) rotateY(${ry}deg)`}
 function build(){
-  U=9;view.innerHTML='';seedN=1;RIG=null;BEE=null;FL=null;
-  platform(view);const anim=g(view,'','anim');BUILD[cur](anim,mood);applyView();
+  U={s:7,m:9,l:12}[PET.size]||9;view.innerHTML='';seedN=1;RIG=null;BEE=null;FL=null;ANIM=null;pixImg=null;faceEl=null;
+  document.body.dataset.style=PET.style;
+  if(PET.style==='pixel'){buildPixel();applyView();return}
+  ground(view,PET.ground);ANIM=g(view,'','anim');BUILD[cur](ANIM,mood);addHat(PET.hat);applyView();
 }
+
+/* flat pixel pet: one crisp sprite, moved by the same mood animations */
+function buildPixel(){
+  const k=Math.round(U*.95),W=24*k,H=26*k;
+  if(PET.ground!=='none'){const G=GROUNDS[PET.ground]||GROUNDS.lilac,gd=document.createElement('div');gd.className='pixground';
+    const gw=Math.round(W*.86),gh=Math.round(k*2.4);gd.style.cssText=`width:${gw}px;height:${gh}px;left:${-gw/2}px;top:${-gh*.35}px`;
+    gd.style.background=`linear-gradient(${groundTopColor(PET.ground)} 0 ${Math.round(gh*.45)}px, ${G.side[0]} 0)`;gd.style.boxShadow=`0 ${k}px 0 ${G.side[1]}`;view.appendChild(gd)}
+  ANIM=g(view,'','anim');
+  pixImg=document.createElement('img');pixImg.className='pixpet';pixImg.style.cssText=`width:${W}px;height:${H}px;left:${-W/2}px;top:${-H+k}px`;
+  ANIM.appendChild(pixImg);drawPixel();
+}
+function groundTopColor(k){return {lilac:'#ece4ff',grass:'#6cc04a',snow:'#f7faff',sand:'#f2d98b',stone:'#a3a3a3'}[k]||'#ece4ff'}
+function drawPixel(face){if(pixImg)pixImg.src=pixelPet(cur,face||mood,PET.hat).toDataURL()}
+
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 /* line: what the bubble says (a random line for that mood if left out) */
@@ -16,6 +35,7 @@ function setMood(m,temp,line){
   mood=m;if(!temp)baseMood=m;
   stage.className='stage3d m-'+m;
   if(faceEl)faceEl.style.backgroundImage=`url(${faceURL(cur,m)})`;
+  drawPixel();
   showBubble(line||pick(C[cur].lines[m]));
   startFx();
 }
@@ -24,20 +44,21 @@ let bubbleTimer=null;
 /* keep: leave the bubble up (reminders). Otherwise it fades after a few seconds. */
 function showBubble(text,keep){
   clearTimeout(bubbleTimer);bubble.textContent=text;bubble.classList.remove('hide');
-  if(!keep&&mood==='happy')bubbleTimer=setTimeout(()=>bubble.classList.add('hide'),6000);
+  if(!keep)bubbleTimer=setTimeout(()=>{if(!stickyBubble)bubble.classList.add('hide')},7000);
 }
+let stickyBubble=false;
 
-function fx(m,opt){opt=opt||{};const i=iconURL(m,4),e=document.createElement('img');e.src=i.url;e.className=opt.stick?'stick':'fx';
+function fx(m,opt){opt=opt||{};const i=iconURL(m,Math.max(3,Math.round(U/2.3))),e=document.createElement('img');e.src=i.url;e.className=opt.stick?'stick':'fx';
   e.style.width=i.w+'px';e.style.height=i.h+'px';const W=stage.clientWidth,H=stage.clientHeight;
-  e.style.left=(opt.x!=null?opt.x:W/2+(Math.random()*110-55))+'px';e.style.top=(opt.y!=null?opt.y:H*.38+Math.random()*30)+'px';
+  e.style.left=(opt.x!=null?opt.x:W/2+(Math.random()*W*.36-W*.18))+'px';e.style.top=(opt.y!=null?opt.y:H*.38+Math.random()*30)+'px';
   e.dataset.fx=1;stage.appendChild(e);if(!opt.stick)setTimeout(()=>e.remove(),2300);return e}
 function clearFx(){stage.querySelectorAll('[data-fx]').forEach(e=>e.remove());clearInterval(fxTimer)}
 function startFx(){
   clearFx();const W=stage.clientWidth,H=stage.clientHeight;
   if(mood==='sad'){fx('sad',{stick:true,x:W/2-10,y:H*.3});
     fxTimer=setInterval(()=>{const r=document.createElement('div');r.className='rain';r.dataset.fx=1;r.style.left=(W/2-6+Math.random()*18)+'px';r.style.top=(H*.3+18)+'px';stage.appendChild(r);setTimeout(()=>r.remove(),950)},260);return}
-  if(mood==='tired'){fx('tired',{stick:true,x:W/2+48,y:H*.34});return}
-  const every={love:500,party:300,sleeping:1400,thirsty:1800,happy:5000}[mood];
-  const go=()=>{if(mood==='party'){fx('party');fx('love')}else fx(mood==='happy'?'happy':mood,mood==='sleeping'?{x:W/2+34+Math.random()*24}:null)};
+  if(mood==='tired'){fx('tired',{stick:true,x:W/2+W*.16,y:H*.34});return}
+  const every={love:500,party:300,sleeping:1400,thirsty:1800,happy:6000}[mood];
+  const go=()=>{if(mood==='party'){fx('party');fx('love')}else fx(mood==='happy'?'happy':mood,mood==='sleeping'?{x:W/2+W*.12+Math.random()*24}:null)};
   go();fxTimer=setInterval(go,every);
 }

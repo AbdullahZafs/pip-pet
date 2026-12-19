@@ -1,232 +1,174 @@
-// Pip's brain. Runs natively on macOS, Windows and Linux.
+// Pip: a cute screen-time pet. Runs natively on macOS, Windows and Linux.
 //
-// Once a second it asks the operating system how long it's been since the
-// last mouse/keyboard input, checks the clock, and decides how the pet feels:
-//   away     no input for 5 minutes          -> pet naps
-//   bedtime  it's past your bedtime          -> pet yawns, tells you to sleep
-//   thirsty  no water for `water_min` min    -> pet asks for water
-//   tired    `eye_min` min of screen time    -> pet asks you to look away
-//   happy    all good
-// Looking away for 20 seconds counts as an eye break by itself. Water and
-// stretches are logged with the buttons / menu. Each one makes the pet dance.
-// Everything is saved in one small JSON file on this computer. No internet.
+//   brain.rs     settings, stats, stars + hats, how the pet feels
+//   activity.rs  which app / website is in front (doomscroll check)
+//   main.rs      windows, tray + right-click menu, shortcuts, the heartbeat
+//
+// Two windows: "pet" (see-through, always on top, the pet itself) and
+// "room" (Pip's room: stats, hat shop, settings), opened from the menu.
+// Everything is saved in pip.json on this computer. No internet.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use chrono::{Local, Timelike};
-use serde::{Deserialize, Serialize};
-use std::{fs, path::PathBuf, sync::Mutex, thread, time::Duration};
+mod activity;
+mod brain;
+
+use brain::{Brain, Snapshot};
+use chrono::Local;
+use std::{sync::Mutex, thread, time::Duration};
 use tauri::{
     menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu},
     tray::TrayIconBuilder,
-    AppHandle, Emitter, Manager, PhysicalPosition, State, Wry,
+    AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewUrl, WebviewWindowBuilder, WindowEvent, Wry,
 };
+use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
+use tauri_plugin_global_shortcut::ShortcutState;
 
-const EYE_BREAK_SECS: u64 = 20; // look away this long = eye break
-const AWAY_SECS: u64 = 300; // no input this long = you're away
+const WATER_SHORTCUT: &str = "Ctrl+Alt+W";
 
-const PETS: [(&str, &str); 6] = [
+const PETS: [(&str, &str); 9] = [
     ("bee", "🐝 Shehdi the bee"),
     ("flower", "🌸 Gul the flower"),
     ("pip", "☁️ Pip the marshmallow"),
     ("cup", "☕ Chai the tea cup"),
     ("mano", "🐱 Mano the grey cat"),
     ("billo", "🧡 Billo the orange cat"),
+    ("penguin", "🐧 Barfi the penguin"),
+    ("chip", "💾 Chippy the computer chip"),
+    ("shroom", "🍄 Khumbi the mushroom"),
 ];
-const WATER_CHOICES: [u64; 4] = [30, 45, 60, 90];
-const EYE_CHOICES: [u64; 3] = [20, 30, 45];
-const BED_CHOICES: [(u32, u32); 5] = [(22, 0), (22, 30), (23, 0), (23, 30), (0, 0)];
-
-#[derive(Serialize, Deserialize, Clone)]
-#[serde(default)]
-struct Settings {
-    character: String,
-    water_min: u64,
-    eye_min: u64,
-    bedtime: Option<(u32, u32)>, // None = no bedtime reminder
-    wake: (u32, u32),
-}
-impl Default for Settings {
-    fn default() -> Self {
-        Settings { character: "bee".into(), water_min: 60, eye_min: 20, bedtime: Some((23, 30)), wake: (6, 0) }
-    }
-}
-
-#[derive(Serialize, Deserialize, Clone, Default)]
-#[serde(default)]
-struct Saved {
-    settings: Settings,
-    day: String,
-    water: u32,
-    eye_breaks: u32,
-    stretches: u32,
-    last_water: i64, // unix seconds
-}
-
-struct Brain {
-    saved: Saved,
-    path: PathBuf,
-    active_secs: u64, // screen time since the last eye break
-    pending_eye: bool, // eye break done, cheer when they come back
-    away: bool,
-    reason: String,
-}
-
-#[derive(Serialize, Clone)]
-struct PetState {
-    reason: String,
-    character: String,
-    water: u32,
-    eye_breaks: u32,
-    stretches: u32,
-}
-
-#[derive(Serialize, Clone)]
-struct Celebrate {
-    kind: String,
-    state: PetState,
-}
-
-impl Brain {
-    fn load(path: PathBuf) -> Self {
-        let saved = fs::read_to_string(&path).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
-        Brain { saved, path, active_secs: 0, pending_eye: false, away: false, reason: "happy".into() }
-    }
-    fn save(&self) {
-        if let Some(dir) = self.path.parent() {
-            let _ = fs::create_dir_all(dir);
-        }
-        if let Ok(s) = serde_json::to_string_pretty(&self.saved) {
-            let _ = fs::write(&self.path, s);
-        }
-    }
-    fn state(&self) -> PetState {
-        PetState {
-            reason: self.reason.clone(),
-            character: self.saved.settings.character.clone(),
-            water: self.saved.water,
-            eye_breaks: self.saved.eye_breaks,
-            stretches: self.saved.stretches,
-        }
-    }
-    fn new_day_check(&mut self) {
-        let now = Local::now();
-        let day = now.format("%Y-%m-%d").to_string();
-        if self.saved.day != day {
-            self.saved.day = day;
-            self.saved.water = 0;
-            self.saved.eye_breaks = 0;
-            self.saved.stretches = 0;
-            self.save();
-        }
-        if self.saved.last_water == 0 {
-            self.saved.last_water = now.timestamp();
-            self.save();
-        }
-    }
-    fn is_bedtime(&self) -> bool {
-        let Some((bh, bm)) = self.saved.settings.bedtime else { return false };
-        let (wh, wm) = self.saved.settings.wake;
-        let now = Local::now();
-        let m = now.hour() * 60 + now.minute();
-        let (b, w) = (bh * 60 + bm, wh * 60 + wm);
-        if b > w { m >= b || m < w } else { m >= b && m < w }
-    }
-
-    /// One second passed. `idle` = seconds since the last mouse/keyboard input.
-    /// Returns something to celebrate, if there is one.
-    fn tick(&mut self, idle: u64) -> Option<&'static str> {
-        self.new_day_check();
-        let mut cheer = None;
-        let eye_limit = self.saved.settings.eye_min * 60;
-
-        if idle >= EYE_BREAK_SECS {
-            if self.active_secs >= eye_limit {
-                // they were due an eye break and took it
-                self.pending_eye = true;
-                self.saved.eye_breaks += 1;
-                self.save();
-            }
-            self.active_secs = 0;
-            if idle >= AWAY_SECS {
-                self.away = true;
-            }
-        } else {
-            self.active_secs += 1;
-            if idle < 3 {
-                if self.pending_eye {
-                    self.pending_eye = false;
-                    self.away = false;
-                    cheer = Some("eye");
-                } else if self.away {
-                    self.away = false;
-                    cheer = Some("welcome");
-                }
-            }
-        }
-
-        let thirsty = Local::now().timestamp() - self.saved.last_water >= (self.saved.settings.water_min * 60) as i64;
-        self.reason = if self.away {
-            "away"
-        } else if self.is_bedtime() {
-            "bedtime"
-        } else if thirsty {
-            "thirsty"
-        } else if self.active_secs >= eye_limit {
-            "tired"
-        } else {
-            "happy"
-        }
-        .into();
-        cheer
-    }
-}
 
 type BrainState = Mutex<Brain>;
+fn brain(app: &AppHandle) -> std::sync::MutexGuard<'_, Brain> {
+    app.state::<BrainState>().inner().lock().unwrap()
+}
+
+#[derive(serde::Serialize, Clone)]
+struct Celebrate {
+    kind: String,
+    state: Snapshot,
+}
 
 fn emit_state(app: &AppHandle) {
-    let s = app.state::<BrainState>().inner().lock().unwrap().state();
+    let s = brain(app).snapshot();
     let _ = app.emit("pet-state", s);
 }
-fn emit_cheer(app: &AppHandle, kind: &str) {
-    let state = app.state::<BrainState>().inner().lock().unwrap().state();
+fn cheer(app: &AppHandle, kind: &str) {
+    let state = brain(app).snapshot();
     let _ = app.emit("celebrate", Celebrate { kind: kind.into(), state });
+    refresh_tray(app);
 }
 
-// ---------- commands the pet window can call ----------
+fn window_size(size: &str) -> (f64, f64) {
+    match size {
+        "s" => (240.0, 280.0),
+        "l" => (380.0, 440.0),
+        _ => (300.0, 350.0),
+    }
+}
+
+// ---------- commands the windows can call ----------
 
 #[tauri::command]
-fn get_state(brain: State<BrainState>) -> PetState {
-    brain.lock().unwrap().state()
+fn get_state(app: AppHandle) -> Snapshot {
+    brain(&app).snapshot()
 }
-
 #[tauri::command]
 fn drank_water(app: AppHandle) {
-    drink(&app);
+    brain(&app).drink();
+    cheer(&app, "water");
 }
-fn drink(app: &AppHandle) {
+#[tauri::command]
+fn took_break(app: AppHandle) {
+    brain(&app).stretch();
+    cheer(&app, "stretch");
+}
+#[tauri::command]
+fn eye_break_done(app: AppHandle) {
+    brain(&app).eye_break();
+    cheer(&app, "eye");
+}
+#[tauri::command]
+fn start_eye_break(app: AppHandle) {
+    if let Some(w) = app.get_webview_window("pet") {
+        let _ = w.show();
+    }
+    let _ = app.emit_to("pet", "start-eye-break", ());
+}
+#[tauri::command]
+fn buy_hat(app: AppHandle, id: String) -> Result<(), String> {
+    brain(&app).buy_hat(&id)?;
+    emit_state(&app);
+    Ok(())
+}
+#[tauri::command]
+fn snooze(app: AppHandle, minutes: i64) {
+    set_snooze(&app, minutes);
+}
+fn set_snooze(app: &AppHandle, minutes: i64) {
     {
-        let mut b = app.state::<BrainState>().inner().lock().unwrap();
-        b.saved.water += 1;
-        b.saved.last_water = Local::now().timestamp();
-        b.reason = if b.reason == "thirsty" { "happy".into() } else { b.reason.clone() };
+        let mut b = brain(app);
+        b.saved.snooze_until = if minutes <= 0 {
+            0
+        } else if minutes >= 24 * 60 {
+            // until tomorrow morning (wake-up time)
+            let (wh, wm) = b.saved.settings.wake;
+            let now = Local::now();
+            let mut t = now.date_naive().and_hms_opt(wh, wm, 0).unwrap();
+            if t <= now.naive_local() {
+                t += chrono::Duration::days(1);
+            }
+            t.and_local_timezone(Local).single().map(|d| d.timestamp()).unwrap_or(0)
+        } else {
+            Local::now().timestamp() + minutes * 60
+        };
         b.save();
     }
-    emit_cheer(app, "water");
+    emit_state(app);
+    refresh_tray(app);
+}
+
+/// Change some settings. `patch` holds only the fields to change.
+#[tauri::command]
+fn save_settings(app: AppHandle, patch: serde_json::Value) -> Result<(), String> {
+    let (old, new) = {
+        let mut b = brain(&app);
+        let old = b.saved.settings.clone();
+        let mut v = serde_json::to_value(&old).map_err(|e| e.to_string())?;
+        if let (Some(obj), Some(p)) = (v.as_object_mut(), patch.as_object()) {
+            for (k, val) in p {
+                obj.insert(k.clone(), val.clone());
+            }
+        }
+        let mut new: brain::Settings = serde_json::from_value(v).map_err(|e| format!("bad setting: {e}"))?;
+        if let Some(h) = &new.hat {
+            if !b.saved.hats.contains(h) {
+                new.hat = old.hat.clone();
+            }
+        }
+        b.saved.settings = new.clone();
+        b.save();
+        (old, new)
+    };
+    if old.size != new.size {
+        if let Some(w) = app.get_webview_window("pet") {
+            let (wd, ht) = window_size(&new.size);
+            let _ = w.set_size(LogicalSize::new(wd, ht));
+        }
+    }
+    if old.autostart != new.autostart {
+        apply_autostart(&app, new.autostart);
+    }
+    emit_state(&app);
+    refresh_tray(&app);
+    Ok(())
 }
 
 #[tauri::command]
-fn took_break(app: AppHandle) {
-    stretch(&app);
-}
-fn stretch(app: &AppHandle) {
-    {
-        let mut b = app.state::<BrainState>().inner().lock().unwrap();
-        b.saved.stretches += 1;
-        b.active_secs = 0; // a real break rests the eyes too
-        b.save();
-    }
-    emit_cheer(app, "stretch");
+fn reset_sites(app: AppHandle) {
+    brain(&app).saved.settings.doom_sites = brain::default_sites();
+    brain(&app).save();
+    emit_state(&app);
 }
 
 #[tauri::command]
@@ -236,60 +178,110 @@ fn open_menu(app: AppHandle) {
     }
 }
 
+#[tauri::command]
+fn open_room(app: AppHandle, tab: Option<String>) {
+    show_room(&app, tab.as_deref());
+}
+fn show_room(app: &AppHandle, tab: Option<&str>) {
+    if let Some(w) = app.get_webview_window("room") {
+        let _ = w.show();
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+        if let Some(t) = tab {
+            let _ = app.emit_to("room", "room-tab", t);
+        }
+        return;
+    }
+    let url = format!("room.html#{}", tab.unwrap_or("today"));
+    let _ = WebviewWindowBuilder::new(app, "room", WebviewUrl::App(url.into()))
+        .title("Pip's room")
+        .inner_size(860.0, 660.0)
+        .min_inner_size(640.0, 520.0)
+        .center()
+        .focused(true)
+        .build();
+}
+
+fn apply_autostart(app: &AppHandle, on: bool) {
+    // only the installed app registers itself, not test builds
+    if cfg!(debug_assertions) {
+        return;
+    }
+    let m = app.autolaunch();
+    let _ = if on { m.enable() } else { m.disable() };
+}
+
 // ---------- menu (tray icon + right-click on the pet) ----------
 
+fn refs(v: &[CheckMenuItem<Wry>]) -> Vec<&dyn IsMenuItem<Wry>> {
+    v.iter().map(|i| i as &dyn IsMenuItem<Wry>).collect()
+}
+
 fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
-    let s = app.state::<BrainState>().inner().lock().unwrap().saved.clone();
+    let saved = brain(app).saved.clone();
+    let s = &saved.settings;
+    let t = &saved.today;
     let visible = app.get_webview_window("pet").and_then(|w| w.is_visible().ok()).unwrap_or(true);
+    let snoozed = Local::now().timestamp() < saved.snooze_until;
 
     let pets: Vec<CheckMenuItem<Wry>> = PETS
         .iter()
-        .map(|(id, label)| CheckMenuItem::with_id(app, format!("pet:{id}"), *label, true, s.settings.character == *id, None::<&str>))
+        .map(|(id, label)| CheckMenuItem::with_id(app, format!("pet:{id}"), *label, true, s.character == *id, None::<&str>))
         .collect::<Result<_, _>>()?;
-    let water: Vec<CheckMenuItem<Wry>> = WATER_CHOICES
+    let styles: Vec<CheckMenuItem<Wry>> = [("blocky", "🧱 Blocky 3D"), ("pixel", "👾 Flat pixel")]
         .iter()
-        .map(|m| CheckMenuItem::with_id(app, format!("water:{m}"), format!("every {m} min"), true, s.settings.water_min == *m, None::<&str>))
+        .map(|(id, label)| CheckMenuItem::with_id(app, format!("style:{id}"), *label, true, s.style == *id, None::<&str>))
         .collect::<Result<_, _>>()?;
-    let eyes: Vec<CheckMenuItem<Wry>> = EYE_CHOICES
+    let grounds: Vec<CheckMenuItem<Wry>> = [
+        ("lilac", "💜 Lilac"),
+        ("grass", "🌱 Grass block"),
+        ("snow", "❄️ Snow block"),
+        ("sand", "🏝️ Sand block"),
+        ("stone", "🪨 Stone block"),
+        ("none", "No ground"),
+    ]
+    .iter()
+    .map(|(id, label)| CheckMenuItem::with_id(app, format!("ground:{id}"), *label, true, s.ground == *id, None::<&str>))
+    .collect::<Result<_, _>>()?;
+    let sizes: Vec<CheckMenuItem<Wry>> = [("s", "Small"), ("m", "Medium"), ("l", "Large")]
         .iter()
-        .map(|m| CheckMenuItem::with_id(app, format!("eye:{m}"), format!("every {m} min"), true, s.settings.eye_min == *m, None::<&str>))
+        .map(|(id, label)| CheckMenuItem::with_id(app, format!("size:{id}"), *label, true, s.size == *id, None::<&str>))
         .collect::<Result<_, _>>()?;
-    let mut bed: Vec<CheckMenuItem<Wry>> = BED_CHOICES
-        .iter()
-        .map(|(h, m)| {
-            let label = if *h == 0 { "midnight".to_string() } else { format!("{}:{:02} pm", h - 12, m) };
-            CheckMenuItem::with_id(app, format!("bed:{h}:{m}"), label, true, s.settings.bedtime == Some((*h, *m)), None::<&str>)
-        })
-        .collect::<Result<_, _>>()?;
-    bed.push(CheckMenuItem::with_id(app, "bed:off", "off", true, s.settings.bedtime.is_none(), None::<&str>)?);
+    let snooze_items = [
+        MenuItem::with_id(app, "snooze:30", "for 30 minutes", true, None::<&str>)?,
+        MenuItem::with_id(app, "snooze:60", "for 1 hour", true, None::<&str>)?,
+        MenuItem::with_id(app, "snooze:120", "for 2 hours", true, None::<&str>)?,
+        MenuItem::with_id(app, "snooze:1440", "until tomorrow", true, None::<&str>)?,
+        MenuItem::with_id(app, "snooze:0", "turn reminders back on", snoozed, None::<&str>)?,
+    ];
+    let snooze_refs: Vec<&dyn IsMenuItem<Wry>> = snooze_items.iter().map(|i| i as &dyn IsMenuItem<Wry>).collect();
 
     let today = MenuItem::with_id(
         app,
         "today",
-        format!("Today: 💧 {}   👀 {}   🙆 {}", s.water, s.eye_breaks, s.stretches),
+        format!("Today: 💧 {}/{}   👀 {}   🙆 {}   ⭐ {}", t.water, s.water_goal, t.eye_breaks, t.stretches, saved.stars),
         false,
         None::<&str>,
     )?;
     Menu::with_items(
         app,
         &[
-            &MenuItem::with_id(app, "drink", "💧 I drank water", true, None::<&str>)?,
+            &MenuItem::with_id(app, "drink", "💧 I drank water", true, Some(WATER_SHORTCUT))?,
+            &MenuItem::with_id(app, "eye", "👀 Eye break (20 seconds)", true, None::<&str>)?,
             &MenuItem::with_id(app, "break", "🙆 I took a break", true, None::<&str>)?,
             &today,
             &PredefinedMenuItem::separator(app)?,
+            &MenuItem::with_id(app, "room", "🏠 Pip's room (stats, hats, settings)…", true, None::<&str>)?,
             &Submenu::with_items(app, "Choose your pet", true, &refs(&pets))?,
-            &Submenu::with_items(app, "Water reminder", true, &refs(&water))?,
-            &Submenu::with_items(app, "Eye break reminder", true, &refs(&eyes))?,
-            &Submenu::with_items(app, "Bedtime", true, &refs(&bed))?,
+            &Submenu::with_items(app, "Style", true, &refs(&styles))?,
+            &Submenu::with_items(app, "Ground", true, &refs(&grounds))?,
+            &Submenu::with_items(app, "Size", true, &refs(&sizes))?,
+            &Submenu::with_items(app, if snoozed { "Reminders snoozed 💤" } else { "Snooze reminders" }, true, &snooze_refs)?,
             &PredefinedMenuItem::separator(app)?,
             &MenuItem::with_id(app, "toggle", if visible { "Hide pet" } else { "Show pet" }, true, None::<&str>)?,
             &MenuItem::with_id(app, "quit", "Quit Pip", true, None::<&str>)?,
         ],
     )
-}
-
-fn refs(v: &[CheckMenuItem<Wry>]) -> Vec<&dyn IsMenuItem<Wry>> {
-    v.iter().map(|i| i as &dyn IsMenuItem<Wry>).collect()
 }
 
 fn refresh_tray(app: &AppHandle) {
@@ -299,38 +291,42 @@ fn refresh_tray(app: &AppHandle) {
 }
 
 fn on_menu(app: &AppHandle, id: &str) {
+    let patch = |k: &str, v: serde_json::Value| {
+        let _ = save_settings(app.clone(), serde_json::json!({ k: v }));
+    };
     match id {
-        "drink" => drink(app),
-        "break" => stretch(app),
-        "quit" => app.exit(0),
+        "drink" => drank_water(app.clone()),
+        "break" => took_break(app.clone()),
+        "eye" => start_eye_break(app.clone()),
+        "room" => show_room(app, None),
+        "quit" => {
+            brain(app).save();
+            app.exit(0)
+        }
         "toggle" => {
             if let Some(w) = app.get_webview_window("pet") {
-                if w.is_visible().unwrap_or(true) { let _ = w.hide(); } else { let _ = w.show(); }
+                if w.is_visible().unwrap_or(true) {
+                    let _ = w.hide();
+                } else {
+                    let _ = w.show();
+                }
             }
+            refresh_tray(app);
         }
         _ => {
-            let mut b = app.state::<BrainState>().inner().lock().unwrap();
-            let st = &mut b.saved.settings;
-            if let Some(p) = id.strip_prefix("pet:") {
-                st.character = p.into();
-            } else if let Some(m) = id.strip_prefix("water:") {
-                st.water_min = m.parse().unwrap_or(60);
-            } else if let Some(m) = id.strip_prefix("eye:") {
-                st.eye_min = m.parse().unwrap_or(20);
-            } else if id == "bed:off" {
-                st.bedtime = None;
-            } else if let Some(t) = id.strip_prefix("bed:") {
-                let mut it = t.split(':').filter_map(|x| x.parse().ok());
-                st.bedtime = Some((it.next().unwrap_or(23), it.next().unwrap_or(30)));
-            } else {
-                return;
+            if let Some(v) = id.strip_prefix("pet:") {
+                patch("character", v.into());
+            } else if let Some(v) = id.strip_prefix("style:") {
+                patch("style", v.into());
+            } else if let Some(v) = id.strip_prefix("ground:") {
+                patch("ground", v.into());
+            } else if let Some(v) = id.strip_prefix("size:") {
+                patch("size", v.into());
+            } else if let Some(v) = id.strip_prefix("snooze:") {
+                set_snooze(app, v.parse().unwrap_or(0));
             }
-            b.save();
-            drop(b);
-            emit_state(app);
         }
     }
-    refresh_tray(app);
 }
 
 /// Seconds since the last mouse or keyboard input, from the operating system.
@@ -338,62 +334,133 @@ fn idle_seconds() -> u64 {
     user_idle::UserIdle::get_time().map(|t| t.as_seconds()).unwrap_or(0)
 }
 
+fn place_pet(app: &AppHandle) -> tauri::Result<()> {
+    let Some(win) = app.get_webview_window("pet") else { return Ok(()) };
+    let (size, pos) = {
+        let b = brain(app);
+        (b.saved.settings.size.clone(), b.saved.pos)
+    };
+    let (wd, ht) = window_size(&size);
+    win.set_size(LogicalSize::new(wd, ht))?;
+    let ws = win.outer_size()?;
+    // last place it was dragged to, if that's still on a screen
+    let on_screen = |x: i32, y: i32| {
+        win.available_monitors().unwrap_or_default().iter().any(|m| {
+            let (p, s) = (m.position(), m.size());
+            x + 40 >= p.x && y + 40 >= p.y && x + 40 <= p.x + s.width as i32 && y + 40 <= p.y + s.height as i32
+        })
+    };
+    match pos.filter(|(x, y)| on_screen(*x, *y)) {
+        Some((x, y)) => win.set_position(PhysicalPosition::new(x, y))?,
+        None => {
+            if let Some(mon) = win.primary_monitor()?.or(win.current_monitor()?) {
+                let (ms, mp, k) = (mon.size(), mon.position(), mon.scale_factor());
+                let x = mp.x + ms.width as i32 - ws.width as i32 - (24.0 * k) as i32;
+                let y = mp.y + ms.height as i32 - ws.height as i32 - (70.0 * k) as i32;
+                win.set_position(PhysicalPosition::new(x, y))?;
+            }
+        }
+    }
+    win.show()?;
+    Ok(())
+}
+
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![get_state, drank_water, took_break, open_menu])
+        // a second launch just shows the pet that's already running
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            if let Some(w) = app.get_webview_window("pet") {
+                let _ = w.show();
+            }
+            show_room(app, None);
+        }))
+        .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_shortcuts([WATER_SHORTCUT])
+                .expect("shortcut")
+                .with_handler(|app, _, e| {
+                    if e.state == ShortcutState::Pressed {
+                        drank_water(app.clone());
+                    }
+                })
+                .build(),
+        )
+        .invoke_handler(tauri::generate_handler![
+            get_state,
+            drank_water,
+            took_break,
+            eye_break_done,
+            start_eye_break,
+            buy_hat,
+            snooze,
+            save_settings,
+            reset_sites,
+            open_menu,
+            open_room
+        ])
         .on_menu_event(|app, e| on_menu(app, e.id().as_ref()))
+        .on_window_event(|win, e| {
+            if win.label() == "pet" {
+                if let WindowEvent::Moved(p) = e {
+                    let mut b = brain(win.app_handle());
+                    b.saved.pos = Some((p.x, p.y));
+                    b.dirty = true;
+                }
+            }
+        })
         .setup(|app| {
-            // menu-bar / tray app: no Dock icon on the Mac
+            // tray/menu-bar app: no Dock icon on the Mac
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
             let path = app.path().app_data_dir()?.join("pip.json");
-            let mut brain = Brain::load(path);
-            brain.tick(0);
-            app.manage(Mutex::new(brain));
+            let mut b = Brain::load(path);
+            b.tick(0, None);
+            let autostart = b.saved.settings.autostart;
+            app.manage(Mutex::new(b));
 
             let handle = app.handle().clone();
+            apply_autostart(&handle, autostart);
             TrayIconBuilder::with_id("pip")
                 .icon(app.default_window_icon().unwrap().clone())
                 .tooltip("Pip")
                 .menu(&build_menu(&handle)?)
                 .show_menu_on_left_click(true)
                 .build(app)?;
-
-            // sit in the bottom-right corner of the screen
-            if let Some(win) = app.get_webview_window("pet") {
-                if let Ok(Some(mon)) = win.current_monitor() {
-                    let (ms, mp) = (mon.size(), mon.position());
-                    let ws = win.outer_size()?;
-                    let x = mp.x + ms.width as i32 - ws.width as i32 - (24.0 * mon.scale_factor()) as i32;
-                    let y = mp.y + ms.height as i32 - ws.height as i32 - (70.0 * mon.scale_factor()) as i32;
-                    win.set_position(PhysicalPosition::new(x, y))?;
-                }
-                win.show()?;
-            }
+            place_pet(&handle)?;
 
             // the heartbeat: once a second
             thread::spawn(move || {
-                let mut last = String::new();
-                let mut last_today = (0, 0, 0);
+                let mut last_key = String::new();
+                let mut doom: Option<String> = None;
+                let mut n: u64 = 0;
                 loop {
                     thread::sleep(Duration::from_secs(1));
+                    n += 1;
                     let idle = idle_seconds();
-                    let (cheer, state) = {
-                        let mut b = handle.state::<BrainState>().inner().lock().unwrap();
-                        let c = b.tick(idle);
-                        (c, b.state())
+                    // look at the screen every 3 seconds (cheap, and the Mac browser check runs a script)
+                    if n % 3 == 0 {
+                        let sites = {
+                            let b = brain(&handle);
+                            b.saved.settings.doom_on.then(|| b.saved.settings.doom_sites.clone())
+                        };
+                        doom = sites.and_then(|s| activity::current().and_then(|a| activity::matches(&a, &s)));
+                    }
+                    let (c, key) = {
+                        let mut b = brain(&handle);
+                        let c = b.tick(idle, doom.clone());
+                        if (b.dirty && n % 10 == 0) || n % 60 == 0 {
+                            b.save();
+                        }
+                        (c, b.key())
                     };
-                    if let Some(kind) = cheer {
-                        emit_cheer(&handle, kind);
+                    if let Some(kind) = c {
+                        cheer(&handle, kind);
                     }
-                    if state.reason != last {
-                        last = state.reason.clone();
-                        let _ = handle.emit("pet-state", state.clone());
-                    }
-                    let today = (state.water, state.eye_breaks, state.stretches);
-                    if today != last_today {
-                        last_today = today;
+                    if key != last_key {
+                        last_key = key;
+                        emit_state(&handle);
                         refresh_tray(&handle);
                     }
                 }

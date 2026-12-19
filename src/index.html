@@ -9,17 +9,24 @@
   <div class="stage3d" id="stage">
     <div class="bubble" id="bubble">hi!</div>
     <div class="view" id="view"></div>
+    <div class="eyering" id="eyering" hidden>
+      <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" class="track"/><circle cx="20" cy="20" r="18" class="arc" id="eyearc"/></svg>
+      <b id="eyenum">20</b>
+    </div>
   </div>
 
   <!-- shows when the mouse is over the pet -->
   <div class="bar" id="bar">
-    <button data-act="drink" title="I drank water">💧</button>
+    <button data-act="drink" title="I drank water (Ctrl+Alt+W)">💧</button>
+    <button data-act="eye" title="Eye break: 20 seconds">👀</button>
     <button data-act="break" title="I took a break (stretch)">🙆</button>
+    <button data-act="room" title="Pip's room: stats, hats, settings">🏠</button>
     <button data-act="menu" title="Menu">☰</button>
   </div>
 
   <!-- order matters: each file uses names from the ones before it -->
   <script src="characters.js"></script>
+  <script src="extras.js"></script>
   <script src="stage.js"></script>
   <script src="tricks.js"></script>
   <script src="app.js"></script>
