@@ -3,147 +3,190 @@
 <head>
 <meta charset="utf-8">
 <title>Pip's room</title>
+<link rel="stylesheet" href="pets.css">
 <link rel="stylesheet" href="room.css">
+<script>document.documentElement.dataset.os=/Mac/.test(navigator.userAgent)?"mac":/Win/.test(navigator.userAgent)?"win":"linux"</script>
 </head>
 <body>
 <aside>
   <div class="drag" data-tauri-drag-region></div>
-  <div class="me">
-    <img id="meImg" alt="">
-    <div><b id="meName">Shehdi</b><small id="meKind">the honeybee</small></div>
-  </div>
-  <div class="stars">⭐ <b id="starCount">0</b> stars</div>
   <nav id="nav">
-    <button data-tab="today"><i style="background:#ff3b30"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3" fill="none" stroke="#fff" stroke-width="2"/><path d="M4 10h16M9 3v4M15 3v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></i>Today</button>
-    <button data-tab="week"><i style="background:#007aff"><svg viewBox="0 0 24 24"><path d="M6 19V12M12 19V6M18 19v-9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></i>This Week</button>
-    <button data-tab="pets"><i style="background:#ff2d55"><svg viewBox="0 0 24 24"><circle cx="7" cy="9" r="2.2" fill="#fff"/><circle cx="12" cy="6.5" r="2.2" fill="#fff"/><circle cx="17" cy="9" r="2.2" fill="#fff"/><path d="M12 11.5c-3 0-5.5 3.6-5.5 5.6 0 1.6 1.4 2.4 2.8 2.4 1.2 0 1.8-.6 2.7-.6s1.5.6 2.7.6c1.4 0 2.8-.8 2.8-2.4 0-2-2.5-5.6-5.5-5.6z" fill="#fff"/></svg></i>Pets &amp; Look</button>
-    <button data-tab="hats"><i style="background:#ffb000"><svg viewBox="0 0 24 24"><path d="M4 17l1.5-9 4.2 4 2.3-6 2.3 6 4.2-4L20 17z" fill="#fff"/><rect x="4" y="18" width="16" height="2" rx="1" fill="#fff"/></svg></i>Hat Shop</button>
-    <button data-tab="reminders"><i style="background:#ff9500"><svg viewBox="0 0 24 24"><path d="M12 4a5 5 0 0 0-5 5v3.5L5.5 16h13L17 12.5V9a5 5 0 0 0-5-5z" fill="#fff"/><circle cx="12" cy="18.5" r="1.8" fill="#fff"/></svg></i>Reminders</button>
-    <button data-tab="doom"><i style="background:#af52de"><svg viewBox="0 0 24 24"><rect x="8" y="3.5" width="8" height="17" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M4.5 4.5l15 15" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></i>Doomscrolling</button>
-    <button data-tab="help"><i style="background:#8e8e93"><svg viewBox="0 0 24 24"><path d="M9.2 9a2.9 2.9 0 1 1 4.3 2.5c-.9.5-1.5 1.1-1.5 2.1v.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="18" r="1.4" fill="#fff"/></svg></i>Help</button>
+    <span class="glide" id="glide"></span>
+    <button data-tab="today"><i style="--t:#ff3b30" data-ic="sun"></i>Today</button>
+    <button data-tab="week"><i style="--t:#007aff" data-ic="chart"></i>This Week</button>
+    <button data-tab="pets"><i style="--t:#ff2d55" data-ic="paw"></i>Pets &amp; Look</button>
+    <button data-tab="hats"><i style="--t:#ff9f0a" data-ic="crown"></i>Hat Shop</button>
+    <button data-tab="reminders"><i style="--t:#34c759" data-ic="bell"></i>Reminders</button>
+    <button data-tab="doom"><i style="--t:#af52de" data-ic="phoneoff"></i>Doomscrolling</button>
+    <button data-tab="help"><i style="--t:#8e8e93" data-ic="help"></i>Help</button>
   </nav>
-  <p class="foot">Pip 0.2 · Atika Labs<br>Everything stays on this computer.</p>
+  <div class="profile">
+    <img id="meImg" alt="">
+    <div><b id="meName">Shehdi</b><span><span data-ic="star" class="tiny"></span> <b id="starCount">0</b> stars</span></div>
+  </div>
 </aside>
 
-<main>
+<main id="main">
   <div class="drag" data-tauri-drag-region></div>
+
+  <!-- the live pet: moved into whichever page needs it -->
+  <div id="petHome" hidden>
+    <div class="stage3d" id="stage"><div class="bubble" id="bubble"></div><div class="view" id="view"></div></div>
+  </div>
+
   <!-- TODAY -->
   <section data-panel="today">
-    <h1 id="hello">Today</h1>
-    <div class="snoozed" id="snoozed" hidden></div>
-    <p class="now" id="nowLine"></p>
+    <header class="pane"><h1 id="hello">Today</h1><span class="date" id="dateLine"></span></header>
 
-    <div class="card water">
-      <div class="row"><h2>Water</h2><span class="big" id="waterNum">0 / 8</span></div>
-      <div class="glasses" id="glasses"></div>
-      <div class="row"><button class="btn primary" data-do="drink">I drank a glass</button><small id="waterAgo"></small></div>
+    <div class="hero">
+      <div class="petslot" data-slot></div>
+      <div class="status">
+        <span class="pill" id="pill"><i></i><span id="pillText">All good</span></span>
+        <h2 id="headline">Everything's good</h2>
+        <p id="subline"></p>
+        <div class="actions">
+          <button class="btn primary big" data-do="drink"><span data-ic="drop"></span>Log a glass</button>
+          <button class="btn big" data-do="eye"><span data-ic="eye"></span>Eye break</button>
+          <button class="btn big" data-do="break"><span data-ic="stretch"></span>Stretch</button>
+          <div class="pop">
+            <button class="btn big icon" id="snoozeBtn" title="Snooze reminders"><span data-ic="moon"></span></button>
+            <div class="menu" id="snoozeMenu" hidden>
+              <small>Snooze reminders</small>
+              <button data-snooze="30">30 minutes</button><button data-snooze="60">1 hour</button><button data-snooze="120">2 hours</button><button data-snooze="1440">Until tomorrow</button>
+              <button data-snooze="0" id="unsnooze">Turn reminders back on</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="grid4">
-      <div class="card stat"><span>👀</span><b id="sEye">0</b><small>eye breaks</small></div>
-      <div class="card stat"><span>🙆</span><b id="sStretch">0</b><small>stretches</small></div>
-      <div class="card stat"><span>💻</span><b id="sScreen">0m</b><small>screen time</small></div>
-      <div class="card stat"><span>📵</span><b id="sDoom">0m</b><small>doomscrolling</small></div>
+    <div class="tiles">
+      <div class="card ringcard">
+        <svg class="rings" viewBox="0 0 120 120" id="rings"></svg>
+        <ul class="legend" id="legend"></ul>
+      </div>
+      <div class="card stack">
+        <div class="metric"><span class="mi" style="--t:#5e5ce6" data-ic="monitor"></span><div><small>Screen time</small><b id="sScreen" class="num">0m</b></div></div>
+        <div class="metric"><span class="mi" style="--t:#af52de" data-ic="phoneoff"></span><div class="grow"><small>Scrolling <span id="doomOf"></span></small><b id="sDoom" class="num">0m</b>
+          <div class="meter"><i id="doomBar"></i></div></div></div>
+        <div class="metric"><span class="mi" style="--t:#ff9f0a" data-ic="flame"></span><div><small>Water streak</small><b id="streak" class="num">0 days</b></div></div>
+      </div>
     </div>
 
-    <div class="grid2">
-      <div class="card"><h3>Water streak</h3><p class="big" id="streak">0 days</p><small>days in a row you hit your water goal</small></div>
-      <div class="card"><h3>Snooze reminders</h3><p class="small">For meetings, exams or a movie.</p>
-        <div class="chips"><button class="chip" data-snooze="30">30 min</button><button class="chip" data-snooze="60">1 hour</button><button class="chip" data-snooze="120">2 hours</button><button class="chip" data-snooze="1440">until tomorrow</button></div></div>
+    <div class="card">
+      <div class="cardhead"><h3>Your day</h3><small id="evCount"></small></div>
+      <div class="timeline" id="timeline"></div>
     </div>
-    <div class="row gap"><button class="btn" data-do="eye">Start a 20-second eye break</button><button class="btn" data-do="break">I stretched</button></div>
   </section>
 
   <!-- WEEK -->
   <section data-panel="week" hidden>
-    <h1>This week</h1>
-    <p class="sub">The last 7 days. Today is on the right.</p>
-    <div class="card"><h3>Glasses of water</h3><div class="bars" id="wkWater"></div></div>
-    <div class="card"><h3>Screen time (hours)</h3><div class="bars" id="wkScreen"></div></div>
-    <div class="card"><h3>Doomscrolling (minutes)</h3><div class="bars" id="wkDoom"></div></div>
-    <div class="card"><h3>Stars earned</h3><div class="bars" id="wkStars"></div></div>
+    <header class="pane"><h1>This Week</h1></header>
+    <div class="seg" id="weekSeg">
+      <button data-m="water">Water</button><button data-m="screen">Screen time</button><button data-m="doom">Scrolling</button><button data-m="stars">Stars</button>
+    </div>
+    <div class="card chartcard">
+      <div class="summary" id="weekSum"></div>
+      <svg class="chart" id="chart" viewBox="0 0 640 220" preserveAspectRatio="none"></svg>
+      <div class="xlabels" id="xlabels"></div>
+    </div>
   </section>
 
   <!-- PETS -->
   <section data-panel="pets" hidden>
-    <h1>Pets &amp; look</h1>
-    <p class="sub">Pick a friend. They all do the same job, just with different personalities.</p>
-    <div class="pets" id="petGrid"></div>
-    <div class="grid2">
-      <div class="card"><h3>Style</h3><div class="seg" id="styleSeg">
-        <button data-style="blocky">Blocky 3D</button><button data-style="pixel">Flat pixel</button></div>
-        <small>Blocky is made of little cubes (Minecraft style). Flat pixel is a classic 2D sprite.</small></div>
-      <div class="card"><h3>Size</h3><div class="seg" id="sizeSeg">
-        <button data-size="s">Small</button><button data-size="m">Medium</button><button data-size="l">Large</button></div></div>
+    <header class="pane"><h1>Pets &amp; Look</h1></header>
+    <div class="split">
+      <div>
+        <div class="petgrid" id="petGrid"></div>
+      </div>
+      <div class="sticky">
+        <div class="card preview"><div class="petslot tall" data-slot></div><p class="caption" id="petAbout"></p></div>
+        <div class="card form">
+          <label><span>Style</span><div class="seg small" id="styleSeg"><button data-style="blocky">Blocky 3D</button><button data-style="pixel">Flat pixel</button></div></label>
+          <label><span>Size</span><div class="seg small" id="sizeSeg"><button data-size="s">S</button><button data-size="m">M</button><button data-size="l">L</button></div></label>
+          <div class="field"><span>Ground</span><div class="grounds" id="grounds"></div></div>
+        </div>
+      </div>
     </div>
-    <div class="card"><h3>Ground</h3><div class="grounds" id="grounds"></div></div>
   </section>
 
   <!-- HATS -->
   <section data-panel="hats" hidden>
-    <h1>Hat shop</h1>
-    <p class="sub">Every glass of water, eye break, stretch or closed doomscroll app earns a ⭐. Spend them here. Hats are kept forever.</p>
-    <div class="hats" id="hatGrid"></div>
+    <header class="pane"><h1>Hat Shop</h1><span class="date"><span data-ic="star" class="tiny"></span> <b id="starCount2">0</b> to spend</span></header>
+    <div class="split">
+      <div class="hats" id="hatGrid"></div>
+      <div class="sticky"><div class="card preview"><div class="petslot tall" data-slot></div><p class="caption" id="tryLine">Hover a hat to try it on.</p></div>
+        <p class="hint">Every glass of water, eye break, stretch or closed doomscroll app earns a star. Hats are yours forever.</p></div>
+    </div>
   </section>
 
   <!-- REMINDERS -->
   <section data-panel="reminders" hidden>
-    <h1>Reminders</h1>
+    <header class="pane"><h1>Reminders</h1></header>
+    <h4>Water</h4>
     <div class="card form">
-      <label><span>Remind me to drink water every</span><select id="fWater"></select></label>
-      <label><span>Daily water goal</span><select id="fGoal"></select></label>
-      <label><span>Eye break after</span><select id="fEye"></select></label>
-      <p class="small">Looking away from the screen for 20 seconds counts as an eye break by itself. That's the 20-20-20 rule eye doctors recommend: every 20 minutes, look about 20 feet away for 20 seconds.</p>
+      <label><span class="lead"><i style="--t:#007aff" data-ic="drop"></i>Remind me every</span><select id="fWater"></select></label>
+      <label><span class="lead"><i style="--t:#007aff" data-ic="check"></i>Daily goal</span><select id="fGoal"></select></label>
     </div>
+    <h4>Eyes</h4>
     <div class="card form">
-      <label><span>Bedtime reminder</span><span class="inline"><input type="checkbox" id="fBedOn"> <input type="time" id="fBed"></span></label>
-      <label><span>I wake up at</span><input type="time" id="fWake"></label>
-      <p class="small">After bedtime the pet yawns and asks you to sleep. 45 minutes later it gets sad about it.</p>
+      <label><span class="lead"><i style="--t:#34c759" data-ic="eye"></i>Eye break after</span><select id="fEye"></select></label>
+      <p class="foot">Looking away for 20 seconds counts by itself. Eye doctors recommend 20-20-20: every 20 minutes, look 20 feet away for 20 seconds.</p>
     </div>
+    <h4>Sleep</h4>
     <div class="card form">
-      <label><span>Soft sounds</span><input type="checkbox" id="fSound"></label>
-      <label><span>Little tricks when all is well</span><input type="checkbox" id="fTricks"></label>
-      <label><span>Open Pip when the computer starts</span><input type="checkbox" id="fAuto"></label>
+      <label><span class="lead"><i style="--t:#5e5ce6" data-ic="moon"></i>Bedtime reminder</span><input type="checkbox" id="fBedOn"></label>
+      <label><span class="lead"><i style="--t:#5e5ce6" data-ic="clock"></i>Bedtime</span><input type="time" id="fBed"></label>
+      <label><span class="lead"><i style="--t:#ff9f0a" data-ic="sun"></i>I wake up at</span><input type="time" id="fWake"></label>
+    </div>
+    <h4>General</h4>
+    <div class="card form">
+      <label><span class="lead"><i style="--t:#ff2d55" data-ic="sound"></i>Soft sounds</span><input type="checkbox" id="fSound"></label>
+      <label><span class="lead"><i style="--t:#af52de" data-ic="magic"></i>Little tricks when all is well</span><input type="checkbox" id="fTricks"></label>
+      <label><span class="lead"><i style="--t:#8e8e93" data-ic="power"></i>Open Pip when the computer starts</span><input type="checkbox" id="fAuto"></label>
     </div>
   </section>
 
   <!-- DOOM -->
   <section data-panel="doom" hidden>
-    <h1>Doomscrolling</h1>
-    <p class="sub">Pip watches which app or website is in front. Stay on one of these too long and the pet gets sad. Close it and the pet cheers and gives you a star.</p>
+    <header class="pane"><h1>Doomscrolling</h1></header>
+    <div class="card doomhero">
+      <div><small>Scrolling today</small><b class="num huge" id="dToday">0m</b><small id="dEsc"></small></div>
+      <div class="meter wide"><i id="dBar"></i><span class="tick" id="dTick"></span></div>
+    </div>
     <div class="card form">
-      <label><span>Notice doomscrolling</span><input type="checkbox" id="fDoomOn"></label>
-      <label><span>Get sad after</span><select id="fDoomMin"></select></label>
+      <label><span class="lead"><i style="--t:#af52de" data-ic="phoneoff"></i>Notice doomscrolling</span><input type="checkbox" id="fDoomOn"></label>
+      <label><span class="lead"><i style="--t:#af52de" data-ic="clock"></i>Get sad after</span><select id="fDoomMin"></select></label>
     </div>
+    <h4>Sites and apps that count</h4>
     <div class="card">
-      <h3>Sites and apps that count</h3>
-      <p class="small">Pip looks for these words in the app name, window title or web address.</p>
       <div class="chips" id="sites"></div>
-      <form class="row gap" id="addSite"><input id="siteIn" placeholder="add one, e.g. youtube.com" autocomplete="off"><button class="btn">Add</button><button class="btn ghost" type="button" id="resetSites">Reset list</button></form>
+      <form class="addrow" id="addSite"><input id="siteIn" placeholder="Add a site or app, e.g. youtube.com" autocomplete="off"><button class="btn">Add</button><button class="btn plain" type="button" id="resetSites">Reset</button></form>
+      <p class="foot">Pip looks for these words in the app name, window title or web address, every few seconds, on this computer only.</p>
     </div>
-    <div class="card note" id="macNote" hidden><b>On a Mac:</b> the first time you open Safari or Chrome, Pip asks to "control" the browser. That only lets it read the address of the open tab. Say OK, or Pip can only see app names.</div>
+    <p class="hint" id="macNote" hidden>On a Mac, the first time you use Safari or Chrome, Pip asks to "control" the browser. That only lets it read the open tab's address.</p>
   </section>
 
   <!-- HELP -->
   <section data-panel="help" hidden>
-    <h1>Help</h1>
-    <div class="card"><h3>How Pip works</h3>
-      <ul>
-        <li><b>Thirsty</b>: no water for a while. Press 💧 (or <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd> anywhere) and it dances.</li>
-        <li><b>Tired eyes</b>: lots of screen time. Look away for 20 seconds, or click the pet for a guided eye break.</li>
-        <li><b>Yawning</b>: it's past your bedtime.</li>
-        <li><b>Sad</b>: too long on a doomscroll site, or very late at night. Pip never dies and never shames you.</li>
-        <li><b>Napping</b>: you've been away for 5 minutes.</li>
-      </ul></div>
-    <div class="card"><h3>Using the pet</h3>
-      <ul><li>Drag it anywhere. It remembers the spot.</li><li>Click it for a pat. Hover for the buttons.</li><li>Right-click it, or click the bee in the menu bar / system tray, for the menu.</li></ul></div>
-    <div class="card"><h3>Privacy</h3><p>No account, no internet, no tracking. Pip's settings and your numbers are kept in one small file on this computer.</p></div>
+    <header class="pane"><h1>Help</h1></header>
+    <div class="helpgrid">
+      <div class="card"><span class="mi" style="--t:#007aff" data-ic="drop"></span><h3>Thirsty</h3><p>No water for a while. Log a glass, or press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>W</kbd> anywhere.</p></div>
+      <div class="card"><span class="mi" style="--t:#34c759" data-ic="eye"></span><h3>Tired eyes</h3><p>Lots of screen time. Look away for 20 seconds, or click the pet for a guided break.</p></div>
+      <div class="card"><span class="mi" style="--t:#5e5ce6" data-ic="moon"></span><h3>Yawning</h3><p>Past your bedtime. Much later, the pet gets sad about it.</p></div>
+      <div class="card"><span class="mi" style="--t:#af52de" data-ic="phoneoff"></span><h3>Sad</h3><p>Too long on a doomscroll site. Close it and the pet cheers. It never dies or shames you.</p></div>
+      <div class="card"><span class="mi" style="--t:#ff9f0a" data-ic="hat"></span><h3>Stars</h3><p>Every good habit earns one. Spend them in the Hat Shop.</p></div>
+      <div class="card"><span class="mi" style="--t:#8e8e93" data-ic="power"></span><h3>Private</h3><p>No account, no internet. Everything stays in one small file on this computer.</p></div>
+    </div>
+    <p class="hint">Drag the pet anywhere. Click it for a pat. Right-click it, or use the menu bar icon, for the menu. Pip 0.3 · Atika Labs</p>
   </section>
 </main>
 
+<script src="icons.js"></script>
 <script src="characters.js"></script>
 <script src="extras.js"></script>
-<script>document.documentElement.dataset.os=/Mac/.test(navigator.userAgent)?"mac":/Win/.test(navigator.userAgent)?"win":"linux"</script>
+<script src="stage.js"></script>
+<script src="tricks.js"></script>
 <script src="room.js"></script>
 </body>
 </html>

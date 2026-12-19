@@ -96,6 +96,8 @@ pub struct Day {
     pub stars: u32,
     pub doom_secs: u64,
     pub screen_secs: u64,
+    /// what happened when: (unix seconds, "water" | "eye" | "stretch" | "escape")
+    pub events: Vec<(i64, String)>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Default)]
@@ -228,16 +230,25 @@ impl Brain {
         self.saved.stars += 1;
         self.saved.today.stars += 1;
     }
+    fn log(&mut self, kind: &str) {
+        let ev = &mut self.saved.today.events;
+        ev.push((Local::now().timestamp(), kind.into()));
+        if ev.len() > 300 {
+            ev.remove(0);
+        }
+    }
     pub fn drink(&mut self) {
         self.saved.today.water += 1;
         self.saved.last_water = Local::now().timestamp();
         self.star();
+        self.log("water");
         self.save();
     }
     pub fn stretch(&mut self) {
         self.saved.today.stretches += 1;
         self.active_secs = 0;
         self.star();
+        self.log("stretch");
         self.save();
     }
     pub fn eye_break(&mut self) {
@@ -245,6 +256,7 @@ impl Brain {
         self.active_secs = 0;
         self.pending_eye = false;
         self.star();
+        self.log("eye");
         self.save();
     }
     pub fn buy_hat(&mut self, id: &str) -> Result<(), String> {
@@ -292,6 +304,7 @@ impl Brain {
                 self.pending_eye = true; // they were due one and took it
                 self.saved.today.eye_breaks += 1;
                 self.star();
+                self.log("eye");
                 self.dirty = true;
             }
             self.active_secs = 0;
@@ -331,6 +344,7 @@ impl Brain {
                     self.doom_site = None;
                     self.saved.today.escapes += 1;
                     self.star();
+                    self.log("escape");
                     self.dirty = true;
                     cheer = Some("escape");
                 } else if self.off_doom >= DOOM_RESET_SECS {

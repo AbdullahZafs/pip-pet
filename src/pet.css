@@ -7,76 +7,6 @@
 html,body{margin:0;height:100%;background:transparent;overflow:hidden;user-select:none;-webkit-user-select:none;cursor:default}
 body{font:600 14px/1.3 "Pixelify Sans",system-ui,sans-serif;color:#3a2b3f}
 
-/* 3D stage (no background in the app) */
-.stage3d{position:fixed;inset:0;perspective:900px;cursor:grab;touch-action:none}
-.view{position:absolute;left:50%;top:76%;transform-style:preserve-3d}
-.g{position:absolute;left:0;top:0;transform-style:preserve-3d}
-.face{position:absolute;left:0;top:0;background-size:100% 100%;image-rendering:pixelated;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.f-top{filter:brightness(1.07)}.f-right{filter:brightness(.9)}.f-left{filter:brightness(.82)}.f-back{filter:brightness(.76)}.f-bottom{filter:brightness(.6)}
-
-/* mood motion */
-.anim{animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.m-love .anim{animation:love .9s ease-in-out infinite}
-@keyframes love{0%,100%{transform:translateY(0) rotateZ(-4deg)}50%{transform:translateY(-12px) rotateZ(4deg)}}
-.m-party .anim{animation:party 1.3s cubic-bezier(.3,.7,.4,1) infinite}
-@keyframes party{0%{transform:translateY(0) rotateY(0)}35%{transform:translateY(-34px) rotateY(180deg)}70%{transform:translateY(0) rotateY(360deg)}100%{transform:translateY(0) rotateY(360deg)}}
-.m-tired .anim{animation:tired 4s ease-in-out infinite}
-@keyframes tired{0%,100%{transform:translateY(2px) rotateZ(-3deg)}50%{transform:translateY(-3px) rotateZ(3deg)}}
-.m-thirsty .anim{animation:thirsty 1.4s ease-in-out infinite}
-@keyframes thirsty{0%,100%{transform:rotateY(-10deg)}50%{transform:rotateY(10deg) translateY(-5px)}}
-.m-sad .anim{animation:sad 3.4s ease-in-out infinite}
-@keyframes sad{0%,100%{transform:translateY(5px) rotateX(10deg)}50%{transform:translateY(7px) rotateX(14deg)}}
-.m-sleeping .anim{animation:sleep 3.6s ease-in-out infinite}
-@keyframes sleep{0%,100%{transform:translateY(6px) rotateZ(7deg) scaleY(.98)}50%{transform:translateY(5px) rotateZ(7deg) scaleY(1.02)}}
-
-/* a little "hey!" hop when a reminder repeats */
-.nudge .view{animation:nudge .9s cubic-bezier(.3,1.4,.5,1)}
-@keyframes nudge{0%,100%{translate:0 0}20%{translate:-6px -14px}40%{translate:6px 0}60%{translate:-4px -8px}80%{translate:3px 0}}
-
-/* wings */
-.flapL{animation:flapL var(--flap,.13s) ease-in-out infinite alternate}
-.flapR{animation:flapR var(--flap,.13s) ease-in-out infinite alternate}
-@keyframes flapL{from{transform:rotateZ(6deg)}to{transform:rotateZ(40deg)}}
-@keyframes flapR{from{transform:rotateZ(-6deg)}to{transform:rotateZ(-40deg)}}
-.m-party{--flap:.06s}.m-love{--flap:.09s}.m-tired{--flap:.32s}.m-sad{--flap:.55s}
-.m-sleeping .flapL{animation:none;transform:rotateZ(-8deg)}
-.m-sleeping .flapR{animation:none;transform:rotateZ(8deg)}
-
-/* cat tails */
-.wag{animation:wag var(--wag,1.4s) ease-in-out infinite alternate}
-@keyframes wag{from{transform:rotateZ(-16deg)}to{transform:rotateZ(16deg)}}
-.m-party{--wag:.25s}.m-love{--wag:.5s}.m-thirsty{--wag:.9s}.m-tired{--wag:2.6s}
-.m-sad .wag{animation:none;transform:rotateX(65deg)}
-.m-sleeping .wag{animation:none;transform:rotateX(85deg) rotateZ(10deg)}
-
-/* flower */
-.glow{position:absolute;left:0;top:0;border-radius:50%;opacity:0;transition:opacity .6s;pointer-events:none}
-.fold{transition:transform .8s cubic-bezier(.3,1.25,.5,1)}
-.fhead,.plant,.leafL,.leafR{transition:transform .8s ease}
-.m-happy .fhead{animation:sway 3.2s ease-in-out infinite}
-.m-love .fhead{animation:sway 1.3s ease-in-out infinite}
-.m-love .glow{opacity:.5}
-.m-party .fhead{animation:sway .8s ease-in-out infinite}
-.m-party .glow{opacity:1;animation:pulse 1s ease-in-out infinite}
-.m-party .petals{animation:spinP 5s linear infinite}
-@keyframes sway{0%,100%{transform:rotateZ(-5deg)}50%{transform:rotateZ(5deg)}}
-@keyframes pulse{50%{opacity:.55}}
-@keyframes spinP{to{transform:rotateZ(360deg)}}
-.m-tired .fold{transform:rotateX(-30deg)}.m-tired .fhead{transform:rotateX(-18deg)}
-.m-thirsty .fold{transform:rotateX(-22deg)}.m-thirsty .fhead{transform:rotateX(-45deg)}.m-thirsty .plant{transform:rotateZ(10deg)}
-.m-thirsty .leafL{transform:rotateZ(-38deg)}.m-thirsty .leafR{transform:rotateZ(38deg)}
-.m-sad .fold{transform:rotateX(-45deg)}.m-sad .fhead{transform:rotateX(-30deg)}.m-sad .leafL{transform:rotateZ(-25deg)}.m-sad .leafR{transform:rotateZ(25deg)}
-.m-sleeping .fold{transform:rotateX(-82deg)}.m-sleeping .fhead{transform:rotateX(-15deg)}
-.m-trick .anim{animation:none}
-
-/* chai steam */
-.puff{animation:rise 2.6s linear infinite;animation-delay:var(--d)}
-.puff .face{animation:fade 2.6s linear infinite;animation-delay:var(--d)}
-@keyframes rise{from{transform:translateY(0)}to{transform:translateY(-40px)}}
-@keyframes fade{0%{opacity:0}20%{opacity:.95}100%{opacity:0}}
-.m-sad .puff,.m-sleeping .puff{animation-duration:5s}
-
 /* speech bubble + floating icons */
 .bubble{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:5;pointer-events:none;width:max-content;max-width:270px;text-align:center;
   font:600 13px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI",system-ui,sans-serif;color:#1d1d1f;
@@ -85,43 +15,26 @@ body{font:600 14px/1.3 "Pixelify Sans",system-ui,sans-serif;color:#3a2b3f}
 .bubble:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-6px;width:12px;height:12px;background:inherit;border-radius:0 0 3px 0;transform:rotate(45deg);
   box-shadow:.5px .5px 0 rgba(0,0,0,.1);z-index:-1}
 .bubble.hide{opacity:0;translate:0 5px}
-.fx{position:absolute;z-index:4;image-rendering:pixelated;pointer-events:none;animation:fxUp 2.2s ease-out forwards}
-@keyframes fxUp{0%{transform:translateY(10px);opacity:0}15%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
-.stick{position:absolute;z-index:4;image-rendering:pixelated;pointer-events:none;animation:hover 2s ease-in-out infinite}
-@keyframes hover{50%{transform:translateY(-6px)}}
-.rain{position:absolute;z-index:4;width:5px;height:10px;background:#6ec6ff;pointer-events:none;animation:drop .9s linear forwards}
-@keyframes drop{from{transform:translateY(0);opacity:1}to{transform:translateY(70px);opacity:0}}
 
 /* hover buttons: a frosted capsule, like a macOS toolbar */
 .bar{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);display:flex;gap:2px;padding:3px;border-radius:12px;z-index:6;
   background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 6px 18px rgba(0,0,0,.16);
   opacity:0;translate:0 6px;transition:opacity .15s,translate .2s cubic-bezier(.23,1,.32,1);pointer-events:none}
 body:hover .bar{opacity:1;translate:0 0;pointer-events:auto}
-.bar button{border:0;background:transparent;border-radius:8px;font-size:15px;line-height:1;width:32px;height:28px;cursor:default;transition:background .12s,transform .12s}
+.bar button{border:0;background:transparent;border-radius:8px;width:32px;height:28px;display:grid;place-items:center;color:#3a3a3c;cursor:default;transition:background .14s,color .14s,transform .14s cubic-bezier(.23,1,.32,1)}
+.bar .ic{width:17px;height:17px}
+.bar button[data-act=drink]{color:#007aff}
 .bar button:hover{background:rgba(0,0,0,.07)}
-.bar button:active{transform:scale(.94)}
+.bar button:active{transform:scale(.97)}
 
 @media (prefers-color-scheme:dark){
   .bubble{background:rgba(44,44,46,.93);color:#f5f5f7;box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.4)}
   .bar{background:rgba(44,44,46,.9);box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.4)}
   .bar button:hover{background:rgba(255,255,255,.1)}
+  .bar button{color:#e5e5ea}.bar button[data-act=drink]{color:#0a84ff}
   html .eyering circle{fill:#2c2c2e}html .eyering b{color:#f5f5f7}html .eyering .track{stroke:#3a3a3c}html .eyering .arc{fill:none}
 }
 
-/* flat pixel style */
-.pixpet{position:absolute;image-rendering:pixelated;pointer-events:none}
-.pixground{position:absolute;image-rendering:pixelated}
-[data-style=pixel] .view{top:80%}
-
-/* penguin flippers, chip light */
-.flipL{animation:flipL var(--flip,1.6s) ease-in-out infinite alternate}
-.flipR{animation:flipR var(--flip,1.6s) ease-in-out infinite alternate}
-@keyframes flipL{from{transform:rotateZ(4deg)}to{transform:rotateZ(22deg)}}
-@keyframes flipR{from{transform:rotateZ(-4deg)}to{transform:rotateZ(-22deg)}}
-.m-party{--flip:.22s}.m-love{--flip:.5s}.m-sad .flipL,.m-sad .flipR,.m-sleeping .flipL,.m-sleeping .flipR{animation:none}
-.blink{animation:blink 1.8s steps(1) infinite}
-@keyframes blink{50%{opacity:.25}}
-.m-sleeping .blink{animation:none;opacity:.3}
 
 /* guided eye break */
 .eyering{position:absolute;right:10px;top:38%;width:58px;height:58px;z-index:6;pointer-events:none}

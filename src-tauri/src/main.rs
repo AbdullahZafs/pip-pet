@@ -195,8 +195,8 @@ fn show_room(app: &AppHandle, tab: Option<&str>) {
     let url = format!("room.html#{}", tab.unwrap_or("today"));
     let b = WebviewWindowBuilder::new(app, "room", WebviewUrl::App(url.into()))
         .title("Pip's room")
-        .inner_size(880.0, 640.0)
-        .min_inner_size(700.0, 500.0)
+        .inner_size(980.0, 720.0)
+        .min_inner_size(780.0, 560.0)
         .center()
         .focused(true);
     // macOS look: traffic lights over the content, frosted sidebar (like System Settings)

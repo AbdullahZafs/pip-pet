@@ -1,0 +1,33 @@
+/* One icon set for the whole app: 24x24 line icons, rounded ends, drawn
+   in the text colour. ic('drop') gives the <svg>. */
+const ICONS={
+  drop:'<path d="M12 3.5c3 3.6 6 7.2 6 10.6A6 6 0 0 1 6 14.1c0-3.4 3-7 6-10.6z"/><path d="M9.2 14.6a2.9 2.9 0 0 0 2.6 2.7"/>',
+  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  stretch:'<circle cx="12" cy="4.5" r="1.8"/><path d="M5 6.5l4.5 3.3h5L19 6.5M9.5 9.8v4.4L7.5 20M14.5 9.8v4.4l2 5.8"/>',
+  moon:'<path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/>',
+  monitor:'<rect x="3" y="4.5" width="18" height="12" rx="2.5"/><path d="M9 20h6M12 16.5V20"/>',
+  phoneoff:'<rect x="7" y="2.8" width="10" height="18.4" rx="2.6"/><path d="M4 4l16 16"/>',
+  flame:'<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.1 0-3.4 2.6-5.5 3.7-8.4.5 1.6 1.4 2.7 2.6 3.3.2-2.7 1.4-5 3.4-6.3-.3 3.3 3.3 5.4 3.3 10 0 4-2.7 7.5-6.5 7.5z"/>',
+  star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',
+  bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.8h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+  sparkle:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/>',
+  crown:'<path d="M3.5 17.5l1.5-10 4.5 4.5L12 5l2.5 7 4.5-4.5 1.5 10z"/><path d="M4 20.5h16"/>',
+  paw:'<circle cx="6.5" cy="10" r="1.8"/><circle cx="10" cy="6.5" r="1.8"/><circle cx="14" cy="6.5" r="1.8"/><circle cx="17.5" cy="10" r="1.8"/><path d="M12 11.5c-3 0-5.5 3.7-5.5 5.6 0 1.5 1.3 2.4 2.7 2.4 1.2 0 1.9-.6 2.8-.6s1.6.6 2.8.6c1.4 0 2.7-.9 2.7-2.4 0-1.9-2.5-5.6-5.5-5.6z"/>',
+  chart:'<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>',
+  calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.8 2.3c-.8.4-1.3 1-1.3 1.9v.4M12 17.2v.1"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  home:'<path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/>',
+  menu:'<path d="M5 7h14M5 12h14M5 17h14"/>',
+  sound:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  magic:'<path d="M5 19L15 9M13 7l2-2 4 4-2 2z"/><path d="M6 4v3M4.5 5.5h3M18 15v3M16.5 16.5h3"/>',
+  power:'<path d="M12 3.5v8M7.5 6.5a7 7 0 1 0 9 0"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/>',
+  hat:'<path d="M4 17.5h16M6.5 17.5l1.2-8.3a1.8 1.8 0 0 1 1.8-1.5h5a1.8 1.8 0 0 1 1.8 1.5l1.2 8.3M7.3 12.5h9.4"/>',
+  palette:'<path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.3 0 1.8-.9 1.4-1.9-.5-1.1.1-2.3 1.4-2.3h1.7a4 4 0 0 0 4-4c0-4.9-3.8-8.8-8.5-8.8z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.8" r="1"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  chevron:'<path d="M9 6l6 6-6 6"/>',
+};
+function ic(name,cls){return `<svg class="ic ${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||''}</svg>`}
