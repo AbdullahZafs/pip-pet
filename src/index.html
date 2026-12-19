@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pip</title>
+<link rel="stylesheet" href="pet.css">
+</head>
+<body>
+  <div class="stage3d" id="stage">
+    <div class="bubble" id="bubble">hi!</div>
+    <div class="view" id="view"></div>
+  </div>
+
+  <!-- shows when the mouse is over the pet -->
+  <div class="bar" id="bar">
+    <button data-act="drink" title="I drank water">💧</button>
+    <button data-act="break" title="I took a break (stretch)">🙆</button>
+    <button data-act="menu" title="Menu">☰</button>
+  </div>
+
+  <!-- order matters: each file uses names from the ones before it -->
+  <script src="characters.js"></script>
+  <script src="stage.js"></script>
+  <script src="tricks.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
