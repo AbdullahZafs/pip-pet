@@ -9,8 +9,8 @@ function tex(w,h,paint){const c=mk(w,h);paint(c.getContext('2d'),w,h);return c.t
 function grid(ctx,ox,oy,rows,cols){rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(cols[ch])px(ctx,ox+x,oy+y,cols[ch])}))}
 
 const D='#2b1d2e',WH='#ffffff';
-const MOODS=['happy','love','party','tired','thirsty','sad','sleeping'];
-const MOOD_LABEL={happy:'Happy',love:'Love',party:'Party',tired:'Tired eyes',thirsty:'Thirsty',sad:'Sad',sleeping:'Sleeping'};
+const MOODS=['happy','love','party','tired','thirsty','sad','sleeping','angry'];
+const MOOD_LABEL={happy:'Happy',love:'Love',party:'Party',tired:'Tired eyes',thirsty:'Thirsty',sad:'Sad',sleeping:'Sleeping',angry:'Angry'};
 
 /* ---------- characters ---------- */
 const C={
@@ -82,6 +82,9 @@ function drawMood(ctx,cfg,m){
   if(m==='shock'){[L-1,R].forEach(x=>grid(ctx,x,ey,['XXX','XWX','XXX'],{X:D,W:WH}));grid(ctx,cx-1,my,['XX','XX','XX'],{X:D})}
   if(m==='derp'){eye(L,ey);px(ctx,R+1,ey+1,D);smile();px(ctx,cx,my+2,'#ff6f91');px(ctx,cx-1,my+2,'#ff6f91');blush()}
   if(m==='content'){[L-1,R].forEach(x=>{px(ctx,x,ey+1,D);px(ctx,x+1,ey,D);px(ctx,x+2,ey+1,D)});blush();smile()}
+  if(m==='angry'){const RED='#d7263d';eye(L,ey+1);eye(R,ey+1);
+    px(ctx,L-1,ey-1,D);px(ctx,L,ey,D);px(ctx,L+1,ey,D);px(ctx,R+2,ey-1,D);px(ctx,R+1,ey,D);px(ctx,R,ey,D);
+    px(ctx,cx-2,my+1,D);px(ctx,cx-1,my,D);px(ctx,cx,my,D);px(ctx,cx+1,my+1,D);px(ctx,L-1,ey+3,RED);px(ctx,R+2,ey+3,RED)}
   if(m==='sleeping'){[L,R].forEach(x=>{px(ctx,x,ey+1,D);px(ctx,x+1,ey+1,D)});blush();px(ctx,cx-1,my,D);px(ctx,cx,my,D)}
 }
 const faceCache={};
@@ -98,6 +101,7 @@ const ICON={
   thirsty:{g:['..X..','.XXX.','XwXXX','XXXXX','.XXX.'],c:{X:'#5bb8f5',w:'#d8f0ff'}},
   sad:{g:['.XXX.','XXXXX','.b.b.'],c:{X:'#b7b3c8',b:'#6ec6ff'}},
   sleeping:{g:['XXXX','..X.','.X..','XXXX'],c:{X:'#9b87f5'}},
+  angry:{g:['X.X.X','.....','XX.XX','.....','X.X.X'],c:{X:'#ff3b30'}},
   shock:{g:['X','X','X','.','X'],c:{X:'#ff4f5e'}},
   star:{g:['..X..','.XXX.','XXXXX','.XXX.','..X..'],c:{X:'#ffd23f'}},
   sun:{g:['..X.X.X..','...XXX...','X.XXXXX.X','.XXXXXXX.','XXXXXXXXX','.XXXXXXX.','X.XXXXX.X','...XXX...','..X.X.X..'],c:{X:'#ffcf2e'}},

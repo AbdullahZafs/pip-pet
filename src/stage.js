@@ -56,11 +56,11 @@ function showBubble(text,keep){
 let stickyBubble=false;
 
 /* floating icons: pixel art for blocky/pixel, matching line icons for the smooth styles */
-const VFX={party:['star','#ffb800'],star:['star','#ffb800'],love:['heart','#ff4f8b'],thirsty:['drop','#4aa8f0'],sleeping:['z','#8b8bd0']};
+const VFX={angry:['anger','#ff3b30'],party:['star','#ffb800'],star:['star','#ffb800'],love:['heart','#ff4f8b'],thirsty:['drop','#4aa8f0'],sleeping:['z','#8b8bd0']};
 function fx(m,opt){opt=opt||{};
   if(typeof VSTYLES!=='undefined'&&VSTYLES.includes(PET.style)){const v=VFX[m];if(!v)return null;
     const e=document.createElement('span'),sz=Math.round(U*2.2);e.className=(opt.stick?'stick':'fx')+' vfx';e.style.cssText=`width:${sz}px;height:${sz}px;color:${v[1]};font:700 ${sz}px -apple-system,system-ui`;
-    e.innerHTML=v[0]==='z'?'z':`<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round">${ICONS[v[0]]}</svg>`;
+    e.innerHTML=v[0]==='z'?'z':`<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="${v[0]==='anger'?'none':'currentColor'}" stroke="currentColor" stroke-width="${v[0]==='anger'?2.6:1.2}" stroke-linecap="round" stroke-linejoin="round">${ICONS[v[0]]}</svg>`;
     const W=stage.clientWidth,H=stage.clientHeight;e.style.left=(opt.x!=null?opt.x:W/2+(Math.random()*W*.36-W*.18))+'px';e.style.top=(opt.y!=null?opt.y:H*.38+Math.random()*30)+'px';
     e.dataset.fx=1;stage.appendChild(e);if(!opt.stick)setTimeout(()=>e.remove(),2300);return e}
   const i=iconURL(m,Math.max(3,Math.round(U/2.3))),e=document.createElement('img');e.src=i.url;e.className=opt.stick?'stick':'fx';
@@ -72,6 +72,7 @@ function startFx(){
   clearFx();const W=stage.clientWidth,H=stage.clientHeight;
   if(mood==='sad'){fx('sad',{stick:true,x:W/2-10,y:H*.3});
     fxTimer=setInterval(()=>{const r=document.createElement('div');r.className='rain';r.dataset.fx=1;r.style.left=(W/2-6+Math.random()*18)+'px';r.style.top=(H*.3+18)+'px';stage.appendChild(r);setTimeout(()=>r.remove(),950)},260);return}
+  if(mood==='angry'){fx('angry',{stick:true,x:W/2+W*.17,y:H*.3});return}
   if(mood==='tired'){fx('tired',{stick:true,x:W/2+W*.16,y:H*.34});return}
   const every={love:500,party:300,sleeping:1400,thirsty:1800,happy:6000}[mood];
   const go=()=>{if(mood==='party'){fx('party');fx('love')}else fx(mood==='happy'?'happy':mood,mood==='sleeping'?{x:W/2+W*.12+Math.random()*24}:null)};

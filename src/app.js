@@ -6,7 +6,7 @@ const invoke=(cmd,args)=>TAURI?TAURI.core.invoke(cmd,args):Promise.resolve(brows
 
 /* ---------- what the pet says ---------- */
 const clock=()=>new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
-const REASON_MOOD={happy:'happy',thirsty:'thirsty',tired:'tired',bedtime:'tired',late:'sad',doom:'sad',away:'sleeping'};
+const REASON_MOOD={happy:'happy',thirsty:'thirsty',tired:'tired',bedtime:'tired',late:'sad',doom:'sad',angry:'angry',away:'sleeping'};
 const BED={
   any:[()=>`it's ${clock()}… bedtime 🌙`,()=>'screens off, sweet dreams? 💤',()=>'I\'m yawning… you too 🥱',()=>'sleep now, more fun tomorrow ✨',()=>'your eyes want the pillow 🛏️'],
   cup:[()=>`${clock()} ho gaye! so jao 🌙`,()=>'kal subah phir milenge ☕',()=>'late ho gaya, jldi so jao 😌'],
@@ -15,15 +15,16 @@ const BED={
   chip:[()=>`${clock()}… time for sleep mode 💤`,()=>'shutting down for the night?'],
 };
 const LATE=[()=>`it's ${clock()}… please sleep 🥺`,()=>'tomorrow-you will be so tired…','I can\'t sleep until you do 😔',()=>'one more video = one less hour of sleep 🥺','close the laptop with me? 🌙'].map(f=>typeof f==='function'?f:()=>f);
-const DOOM_SITE={tiktok:'TikTok',instagram:'Instagram',facebook:'Facebook',reddit:'Reddit','twitter.com':'X','//x.com':'X',' / x':'X','youtube.com/shorts':'Shorts','shorts - youtube':'Shorts',snapchat:'Snapchat','threads.net':'Threads','9gag':'9GAG',pinterest:'Pinterest',likee:'Likee'};
+const DOOM_SITE={tiktok:'TikTok',instagram:'Instagram',reels:'Reels',facebook:'Facebook',reddit:'Reddit','twitter.com':'X','//x.com':'X',' / x':'X','youtube.com/shorts':'Shorts','shorts - youtube':'Shorts',snapchat:'Snapchat','threads.net':'Threads','9gag':'9GAG',pinterest:'Pinterest',likee:'Likee'};
 function doomLine(){
-  const site=DOOM_SITE[state.doom_site]||'scrolling',m=state.doom_mins||state.settings.doom_min;
-  return pick([`${m} min of ${site}… break with me? 🥺`,`${site} again? I miss you 😔`,`let's close ${site} together?`,...C[cur].lines.sad]);
+  const site=DOOM_SITE[state.doom_site]||'scrolling';
+  return pick([`${site}? I'd rather you didn't… 🥺`,`${site} again? I miss you 😔`,`let's close ${site} together?`,...C[cur].lines.sad]);
 }
 function reasonLine(reason){
   if(reason==='bedtime')return pick((BED[cur]||[]).concat(BED.any))();
   if(reason==='late')return pick(LATE)();
   if(reason==='doom')return doomLine();
+  if(reason==='angry'){const site=DOOM_SITE[state.doom_site]||'scrolling';return pick([`${state.doom_mins||10} minutes of ${site}! that's enough 😤`,...C[cur].lines.angry])}
   if(reason==='away')return pick(C[cur].lines.sleeping);
   return pick(C[cur].lines[REASON_MOOD[reason]||'happy']);
 }
@@ -66,7 +67,7 @@ function cheerLine(kind,s){
   if(kind==='water')return t.water>=goal&&t.water-1<goal?`💧 ${t.water}/${goal}! goal done today 🏆`:`💧 ${t.water}/${goal} today! ${pick(['so proud of you','hydrated hero','glug glug yay','you\'re glowing'])} ⭐`;
   if(kind==='eye')return `👀 eye break done! ${pick(['eyes say thank you','20-20-20 champ','fresh eyes ✨'])} ⭐`;
   if(kind==='stretch')return `🙆 nice stretch! ${pick(['so bendy','feel better?','your back says shukriya'])} ⭐`;
-  if(kind==='escape')return pick(['you closed it!! 🎉 I\'m so proud ⭐','freedom! no more scrolling 🎉 ⭐','that\'s my human! 📵 ⭐']);
+  if(kind==='escape')return pick(['you closed it!! 🎉 I\'m so proud ⭐','phew, I\'m calm again 😌 ⭐','that\'s my human! 📵 ⭐']);
   if(kind==='welcome')return pick(['welcome back! 👋','you\'re back! I missed you','hi again! 💗']);
   return pick(C[cur].lines.party);
 }
@@ -103,7 +104,7 @@ function showState(force){
     stickyBubble=!['happy','away'].includes(state.reason);
     if(stickyBubble)showBubble(bubble.textContent,true);
     if(changed&&before&&stickyBubble){chime('remind');nudge()}
-    if(changed&&state.reason==='doom'&&cur==='billo'&&PET.style==='blocky')setTimeout(()=>{if(state.reason==='doom'&&!busy)runTrick('knock').then(()=>showState(true))},1200);
+    if(changed&&state.reason==='angry'&&cur==='billo'&&PET.style==='blocky')setTimeout(()=>{if(state.reason==='angry'&&!busy)runTrick('knock').then(()=>showState(true))},1200);
   }
 }
 function nudge(){stage.classList.add('nudge');setTimeout(()=>stage.classList.remove('nudge'),950)}

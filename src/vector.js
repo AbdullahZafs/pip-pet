@@ -93,6 +93,9 @@ function vFace(f,m){
       o.push(`<path d="M${x+gap+18*s} ${y-18*s} q${5*s} ${7*s} 0 ${11*s} q${-5*s} ${-4*s} 0 ${-11*s}z" fill="#6ec6ff"/>`);break;
     case 'sad':ex.forEach(cx=>dot(cx));ex.forEach((cx,i)=>L(`M${cx-6*s} ${y-12*s+(i?0:3*s)} L${cx+6*s} ${y-12*s+(i?3*s:0)}`,2.6));
       L(`M${x-7*s} ${my+5*s} Q${x} ${my-2*s} ${x+7*s} ${my+5*s}`);o.push(`<path d="M${ex[0]} ${y+9*s} q${3.5*s} ${6*s} 0 ${9*s} q${-3.5*s} ${-3*s} 0 ${-9*s}z" fill="#6ec6ff"/>`);break;
+    case 'angry':ex.forEach(cx=>dot(cx));ex.forEach((cx,i)=>L(`M${cx-7*s} ${y-12*s+(i?7*s:0)} L${cx+7*s} ${y-12*s+(i?0:7*s)}`,3.4));
+      ex.forEach((cx,i)=>o.push(`<ellipse cx="${cx+(i?1:-1)*9*s}" cy="${y+10*s}" rx="${7.5*s}" ry="${4.4*s}" fill="#ff3b30" opacity=".45"/>`));
+      L(`M${x-8*s} ${my+5*s} Q${x} ${my-3*s} ${x+8*s} ${my+5*s}`);break;
     case 'sleeping':ex.forEach(cx=>L(`M${cx-6*s} ${y} Q${cx} ${y+6*s} ${cx+6*s} ${y}`));blush();o.push(`<ellipse cx="${x}" cy="${my+2*s}" rx="${2.6*s}" ry="${2*s}" fill="${INK}"/>`);break;
     case 'dizzy':ex.forEach(cx=>L(`M${cx-5*s} ${y-5*s} L${cx+5*s} ${y+5*s} M${cx+5*s} ${y-5*s} L${cx-5*s} ${y+5*s}`));L(`M${x-8*s} ${my} q${4*s} ${-4*s} ${8*s} 0 q${4*s} ${4*s} ${8*s} 0`);break;
     case 'shock':ex.forEach(cx=>o.push(`<circle cx="${cx}" cy="${y}" r="${7.5*s}" fill="#fff" stroke="${INK}" stroke-width="${2.6*s}"/><circle cx="${cx}" cy="${y}" r="${2.6*s}" fill="${INK}"/>`));o.push(`<ellipse cx="${x}" cy="${my+3*s}" rx="${5*s}" ry="${6.5*s}" fill="${INK}"/>`);break;

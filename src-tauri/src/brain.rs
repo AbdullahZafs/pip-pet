@@ -2,7 +2,8 @@
 // once-a-second decision about how the pet feels.
 //
 //   away     no input for 5 minutes             -> naps
-//   doom     `doom_min` min on a doomscroll site -> sad (Billo knocks the phone)
+//   doom     a reels / social site is open       -> sad straight away
+//   angry    `doom_min` (10) min of scrolling    -> angry (Billo knocks the phone)
 //   bedtime  past bedtime                        -> yawns, says go to sleep
 //   late     45+ min past bedtime                -> sad, begs you to sleep
 //   thirsty  no water for `water_min` min        -> asks for water
@@ -34,7 +35,7 @@ pub const HATS: [(&str, u32); 8] = [
 
 pub fn default_sites() -> Vec<String> {
     [
-        "tiktok", "instagram", "facebook", "reddit", "twitter.com", "//x.com", " / x", "youtube.com/shorts",
+        "tiktok", "instagram", "reels", "facebook", "reddit", "twitter.com", "//x.com", " / x", "youtube.com/shorts",
         "shorts - youtube", "snapchat", "threads.net", "9gag", "pinterest", "likee",
     ]
     .iter()
@@ -76,7 +77,7 @@ impl Default for Settings {
             bedtime: Some((23, 30)),
             wake: (6, 0),
             doom_on: true,
-            doom_min: 15,
+            doom_min: 10,
             doom_sites: default_sites(),
             sound: true,
             autostart: true,
@@ -140,7 +141,8 @@ pub struct Brain {
     doom_run: u64,
     off_doom: u64,
     doom_site: Option<String>,
-    doom_sad: bool,
+    on_site: bool,
+    escaped: bool,
     pub dirty: bool,
 }
 
@@ -157,7 +159,8 @@ impl Brain {
             doom_run: 0,
             off_doom: 0,
             doom_site: None,
-            doom_sad: false,
+            on_site: false,
+            escaped: false,
             dirty: false,
         };
         b.new_day_check();
@@ -325,29 +328,29 @@ impl Brain {
             }
         }
 
-        // doomscrolling
+        // doomscrolling: sad as soon as a reels / social site is open, angry after doom_min minutes
         match doom.filter(|_| s.doom_on && idle < 90) {
             Some(site) => {
                 self.doom_run += 1;
                 self.off_doom = 0;
+                self.on_site = true;
+                self.escaped = false;
                 self.saved.today.doom_secs += 1;
                 self.doom_site = Some(site);
-                if self.doom_run >= doom_limit {
-                    self.doom_sad = true;
-                }
             }
             None => {
+                self.on_site = false;
                 self.off_doom += 1;
-                if self.doom_sad && self.off_doom >= ESCAPE_SECS {
-                    self.doom_sad = false;
-                    self.doom_run = 0;
-                    self.doom_site = None;
+                // closed it after scrolling a while: cheer once and give a star
+                if self.off_doom == ESCAPE_SECS && self.doom_run >= 60 && !self.escaped {
+                    self.escaped = true;
                     self.saved.today.escapes += 1;
                     self.star();
                     self.log("escape");
                     self.dirty = true;
                     cheer = Some("escape");
-                } else if self.off_doom >= DOOM_RESET_SECS {
+                }
+                if self.off_doom >= DOOM_RESET_SECS {
                     self.doom_run = 0;
                     self.doom_site = None;
                 }
@@ -361,7 +364,9 @@ impl Brain {
             "away"
         } else if snoozed {
             "happy"
-        } else if self.doom_sad {
+        } else if self.on_site && self.doom_run >= doom_limit {
+            "angry"
+        } else if self.on_site {
             "doom"
         } else if bed.is_some_and(|m| m >= 45) {
             "late"
@@ -423,12 +428,14 @@ mod tests {
     }
 
     #[test]
-    fn doomscrolling_makes_sad_and_closing_it_cheers() {
+    fn reels_make_sad_at_once_then_angry_after_ten_minutes() {
         let mut b = brain();
-        run(&mut b, 14 * 60, 0, Some("tiktok"));
-        assert_eq!(b.reason, "happy");
-        run(&mut b, 60, 0, Some("tiktok"));
+        run(&mut b, 3, 0, Some("instagram"));
         assert_eq!(b.reason, "doom");
+        run(&mut b, 9 * 60, 0, Some("instagram"));
+        assert_eq!(b.reason, "doom");
+        run(&mut b, 60, 0, Some("instagram"));
+        assert_eq!(b.reason, "angry");
         let cheers = run(&mut b, 10, 0, None);
         assert_eq!(cheers, vec!["escape"]);
         assert_eq!(b.reason, "happy");
@@ -436,12 +443,20 @@ mod tests {
     }
 
     #[test]
+    fn quick_peek_gives_no_star() {
+        let mut b = brain();
+        run(&mut b, 20, 0, Some("tiktok"));
+        assert!(run(&mut b, 10, 0, None).is_empty());
+        assert_eq!(b.saved.stars, 0);
+    }
+
+    #[test]
     fn quick_tab_switch_does_not_reset_scroll_timer() {
         let mut b = brain();
-        run(&mut b, 10 * 60, 0, Some("instagram"));
+        run(&mut b, 8 * 60, 0, Some("tiktok"));
         run(&mut b, 30, 0, None);
-        run(&mut b, 5 * 60, 0, Some("instagram"));
-        assert_eq!(b.reason, "doom");
+        run(&mut b, 3 * 60, 0, Some("tiktok"));
+        assert_eq!(b.reason, "angry");
     }
 
     #[test]

@@ -146,3 +146,17 @@ function pixelPet(id,m,hat){
   if(hat&&HAT_INFO[hat]){const P=HAT_INFO[hat].p,w=Math.max(...P.g.map(r=>r.length)),h=P.g.length;grid(x,12-Math.floor(w/2),8+HEAD_TOP[id]-h+1,P.g,P.c)}
   return c;
 }
+
+/* angry: 10+ minutes of reels / doomscrolling */
+const ANGRY_LINES={
+  bee:['BZZ! that\'s enough reels 😤','10 minutes?! close it, bzz 😠','I\'m buzzing mad right now'],
+  flower:['my petals are shaking 😤','enough scrolling, go get sunshine!','close it. please. now. 🌸'],
+  pip:['I\'m a very angry marshmallow 😤','that\'s too many reels!','close the app, please 😠'],
+  cup:['bas karo! chai thandi ho gayi 😤','itni reels? phone rakho! 😠','garam ho gayi main 🔥'],
+  mano:['hiss! enough scrolling 😾','I will sit on your keyboard 😾','close it, hooman. now.'],
+  billo:['bas! phone neeche rakho 😾','phone girane wala hoon 📱😾','10 minute ho gaye! band karo'],
+  penguin:['I\'m not chill anymore 😤','enough reels, back to the ice!','my flippers are flapping mad 😠'],
+  chip:['ERROR: too much scrolling 😤','overheating! close the app 🔥','infinite loop detected, abort! 😠'],
+  shroom:['my cap is turning redder 😤','enough scrolling, go outside!','close it and I\'ll calm down 😠']
+};
+Object.keys(C).forEach(id=>{C[id].lines.angry=ANGRY_LINES[id]||['that\'s enough scrolling 😤','close it, please 😠']});

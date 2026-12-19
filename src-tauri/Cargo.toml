@@ -1,6 +1,6 @@
 [package]
 name = "pip"
-version = "0.4.0"
+version = "0.5.0"
 description = "Pip: a cute screen-time pet that reminds you to drink water, rest your eyes and go to sleep"
 authors = ["Atika Labs"]
 license = "MIT"

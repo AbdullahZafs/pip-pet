@@ -38,11 +38,12 @@ const REASON={
   tired:{c:'var(--orange)',pill:'Tired eyes',head:()=>'Give your eyes a break',sub:()=>`${S.screen_mins_since_break} min of screen time. Look at something far away for 20 seconds.`},
   bedtime:{c:'var(--indigo)',pill:'Bedtime',head:()=>'Time to wind down',sub:n=>`It’s ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}. ${n} is yawning.`},
   late:{c:'var(--pink)',pill:'Very late',head:()=>'Please get some sleep',sub:n=>`${n} won’t sleep until you do.`},
-  doom:{c:'var(--purple)',pill:'Scrolling',head:()=>'Put the scroll down?',sub:()=>`${S.doom_mins} min of scrolling. Close it and earn a star.`},
+  doom:{c:'var(--purple)',pill:'Scrolling',head:()=>'Put the scroll down?',sub:n=>`${n} gets sad when reels are open. After ${S.settings.doom_min} minutes, it gets angry.`},
+  angry:{c:'var(--red)',pill:'Too much scrolling',head:()=>'That’s enough scrolling',sub:n=>`${S.doom_mins} min of reels. ${n} is angry. Close it and it calms down.`},
   away:{c:'var(--faint)',pill:'Napping',head:()=>'See you soon',sub:n=>`${n} naps while you’re away.`},
   snoozed:{c:'var(--faint)',pill:'Snoozed',head:()=>'Reminders are snoozed',sub:()=>`Back on at ${clockAt(S.snooze_until)}.`}
 };
-const MOOD_OF={happy:'happy',thirsty:'thirsty',tired:'tired',bedtime:'tired',late:'sad',doom:'sad',away:'sleeping'};
+const MOOD_OF={happy:'happy',thirsty:'thirsty',tired:'tired',bedtime:'tired',late:'sad',doom:'sad',angry:'angry',away:'sleeping'};
 let petKey='';
 function placePet(){
   const sec=document.querySelector(`[data-panel="${tab}"]`),slot=sec&&sec.querySelector('[data-slot]');
@@ -193,7 +194,7 @@ function renderForms(){
   fill('fEye',[15,20,25,30,45,60],st.eye_min,v=>`${v} min of screen time`);
   $('fBedOn').checked=!!st.bedtime;$('fBed').value=hhmm(st.bedtime||[23,30]);$('fBed').disabled=!st.bedtime;$('fWake').value=hhmm(st.wake);
   $('fSound').checked=st.sound;$('fTricks').checked=st.tricks;$('fAuto').checked=st.autostart;
-  $('fDoomOn').checked=st.doom_on;fill('fDoomMin',[5,10,15,20,30,45,60],st.doom_min,v=>`${v} minutes in a row`);
+  $('fDoomOn').checked=st.doom_on;fill('fDoomMin',[5,10,15,20,30,45,60],st.doom_min,v=>`${v} minutes`);
   $('sites').innerHTML=st.doom_sites.map((s,i)=>`<button class="chip" data-site="${i}" title="Remove">${s.trim().replace(/</g,'&lt;')}${ic('x')}</button>`).join('');
   $('macNote').hidden=!/Mac/.test(navigator.platform);
 }
@@ -248,7 +249,7 @@ function fake(cmd,args){
     const q=new URLSearchParams(location.search);
     window._F={reason:q.get('reason')||'thirsty',doom_site:null,mins_since_water:72,screen_mins_since_break:12,doom_mins:16,snooze_until:0,stars:11,hats:['party','beanie'],
       hat_prices:[['party',3],['beanie',5],['flowers',8],['cap',10],['chef',12],['crown',15],['headphones',18],['wizard',20]],
-      settings:{character:q.get('pet')||'bee',style:q.get('style')||'blocky',ground:'grass',size:'m',hat:'party',water_min:60,water_goal:8,eye_min:20,bedtime:[23,30],wake:[7,0],doom_on:true,doom_min:15,
+      settings:{character:q.get('pet')||'bee',style:q.get('style')||'blocky',ground:'grass',size:'m',hat:'party',water_min:60,water_goal:8,eye_min:20,bedtime:[23,30],wake:[7,0],doom_on:true,doom_min:10,
         doom_sites:['tiktok','instagram','facebook','reddit','twitter.com','//x.com',' / x','youtube.com/shorts','snapchat'],sound:true,autostart:true,tricks:true},
       today:{date:new Date().toISOString().slice(0,10),water:5,eye_breaks:4,stretches:2,escapes:1,stars:8,doom_secs:1260,screen_secs:21000,
         events:[['08:40','water'],['10:05','eye'],['10:50','water'],['12:30','stretch'],['13:10','water'],['14:45','eye'],['15:20','escape'],['16:00','water'],['17:35','eye'],['18:10','stretch'],['18:30','water'],['19:05','eye']].map(([t,k])=>{const d=new Date();const[h,m]=t.split(':');d.setHours(+h,+m,0,0);return [Math.floor(d/1000),k]})},

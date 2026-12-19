@@ -19,6 +19,9 @@
 @keyframes thirsty{0%,100%{transform:rotateY(-10deg)}50%{transform:rotateY(10deg) translateY(-5px)}}
 .m-sad .anim{animation:sad 3.4s ease-in-out infinite}
 @keyframes sad{0%,100%{transform:translateY(5px) rotateX(10deg)}50%{transform:translateY(7px) rotateX(14deg)}}
+.m-angry .anim{animation:angry .5s cubic-bezier(.3,.7,.4,1) infinite}
+@keyframes angry{0%,100%{transform:translateX(0) translateY(0)}15%{transform:translateX(-5px) translateY(-6px) rotateZ(-4deg)}30%{transform:translateX(5px) translateY(0) rotateZ(4deg)}45%{transform:translateX(-4px) translateY(-3px)}60%{transform:translateX(3px) translateY(0)}}
+.m-angry{--flap:.05s;--wag:.18s;--flip:.18s}
 .m-sleeping .anim{animation:sleep 3.6s ease-in-out infinite}
 @keyframes sleep{0%,100%{transform:translateY(6px) rotateZ(7deg) scaleY(.98)}50%{transform:translateY(5px) rotateZ(7deg) scaleY(1.02)}}
 
