@@ -39,7 +39,7 @@
     <header class="pane"><h1 id="hello">Today</h1><span class="date" id="dateLine"></span></header>
 
     <div class="hero">
-      <div class="petslot" data-slot></div>
+      <div class="petslot scene" data-slot></div>
       <div class="status">
         <span class="pill" id="pill"><i></i><span id="pillText">All good</span></span>
         <h2 id="headline">Everything's good</h2>
@@ -61,11 +61,11 @@
     </div>
 
     <div class="tiles">
-      <div class="card ringcard">
+      <div class="card ringcard" data-tilt>
         <svg class="rings" viewBox="0 0 120 120" id="rings"></svg>
         <ul class="legend" id="legend"></ul>
       </div>
-      <div class="card stack">
+      <div class="card stack" data-tilt>
         <div class="metric"><span class="mi" style="--t:#5e5ce6" data-ic="monitor"></span><div><small>Screen time</small><b id="sScreen" class="num">0m</b></div></div>
         <div class="metric"><span class="mi" style="--t:#af52de" data-ic="phoneoff"></span><div class="grow"><small>Scrolling <span id="doomOf"></span></small><b id="sDoom" class="num">0m</b>
           <div class="meter"><i id="doomBar"></i></div></div></div>
@@ -171,12 +171,12 @@
   <section data-panel="help" hidden>
     <header class="pane"><h1>Help</h1></header>
     <div class="helpgrid">
-      <div class="card"><span class="mi" style="--t:#007aff" data-ic="drop"></span><h3>Thirsty</h3><p>No water for a while. Log a glass, or press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>W</kbd> anywhere.</p></div>
-      <div class="card"><span class="mi" style="--t:#34c759" data-ic="eye"></span><h3>Tired eyes</h3><p>Lots of screen time. Look away for 20 seconds, or click the pet for a guided break.</p></div>
-      <div class="card"><span class="mi" style="--t:#5e5ce6" data-ic="moon"></span><h3>Yawning</h3><p>Past your bedtime. Much later, the pet gets sad about it.</p></div>
-      <div class="card"><span class="mi" style="--t:#af52de" data-ic="phoneoff"></span><h3>Sad</h3><p>Too long on a doomscroll site. Close it and the pet cheers. It never dies or shames you.</p></div>
-      <div class="card"><span class="mi" style="--t:#ff9f0a" data-ic="hat"></span><h3>Stars</h3><p>Every good habit earns one. Spend them in the Hat Shop.</p></div>
-      <div class="card"><span class="mi" style="--t:#8e8e93" data-ic="power"></span><h3>Private</h3><p>No account, no internet. Everything stays in one small file on this computer.</p></div>
+      <div class="card" data-tilt><span class="mi" style="--t:#007aff" data-ic="drop"></span><h3>Thirsty</h3><p>No water for a while. Log a glass, or press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>W</kbd> anywhere.</p></div>
+      <div class="card" data-tilt><span class="mi" style="--t:#34c759" data-ic="eye"></span><h3>Tired eyes</h3><p>Lots of screen time. Look away for 20 seconds, or click the pet for a guided break.</p></div>
+      <div class="card" data-tilt><span class="mi" style="--t:#5e5ce6" data-ic="moon"></span><h3>Yawning</h3><p>Past your bedtime. Much later, the pet gets sad about it.</p></div>
+      <div class="card" data-tilt><span class="mi" style="--t:#af52de" data-ic="phoneoff"></span><h3>Sad</h3><p>Too long on a doomscroll site. Close it and the pet cheers. It never dies or shames you.</p></div>
+      <div class="card" data-tilt><span class="mi" style="--t:#ff9f0a" data-ic="hat"></span><h3>Stars</h3><p>Every good habit earns one. Spend them in the Hat Shop.</p></div>
+      <div class="card" data-tilt><span class="mi" style="--t:#8e8e93" data-ic="power"></span><h3>Private</h3><p>No account, no internet. Everything stays in one small file on this computer.</p></div>
     </div>
     <p class="hint">Drag the pet anywhere. Click it for a pat. Right-click it, or use the menu bar icon, for the menu. Pip 0.3 · Atika Labs</p>
   </section>

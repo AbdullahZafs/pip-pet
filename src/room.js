@@ -53,9 +53,11 @@ function placePet(){
 function drawPet(){
   if(!S||!stage.parentNode.matches('[data-slot]'))return;
   const st=S.settings,tall=stage.parentNode.classList.contains('tall');
-  const want={id:tryPet||st.character,style:st.style,ground:st.ground,size:tall?'l':'m',hat:tryHat!==undefined?tryHat:st.hat};
+  const scene=stage.parentNode.classList.contains('scene');
+  const want={id:tryPet||st.character,style:st.style,ground:scene?'none':st.ground,size:tall?'l':'m',hat:tryHat!==undefined?tryHat:st.hat,
+    room:scene?[S.today.water,st.water_goal,S.hats.join(),timeOfDay(),S.reason==='away'||S.reason==='late'||S.reason==='bedtime'].join('|'):''};
   const key=JSON.stringify(want);
-  if(key!==petKey){petKey=key;cur=C[want.id]?want.id:'bee';Object.assign(PET,{style:want.style,ground:want.ground,size:want.size,hat:want.hat});cancelTrick();build();rx=-12;ry=-26;applyView()}
+  if(key!==petKey){petKey=key;cur=C[want.id]?want.id:'bee';Object.assign(PET,{style:want.style,ground:want.ground,size:want.size,hat:want.hat});cancelTrick();build();if(scene){buildRoom();rx=-16;baseRy=-32}else{rx=-12;baseRy=-26}ry=baseRy;applyView()}
   const m=MOOD_OF[S.reason]||'happy';if(m!==mood||!bubble.textContent)setMood(m,false,pick(C[cur].lines[m]));
 }
 function markTrick(){}
@@ -143,7 +145,7 @@ $('weekSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(
 
 function renderPets(){
   const st=S.settings;
-  if(!$('petGrid').firstChild)$('petGrid').innerHTML=ORDER.map(id=>`<button class="pet" data-pet="${id}"><img src="${big(sprite(id,'happy'),3)}" alt=""><b>${C[id].name}</b><small>${C[id].kind}</small></button>`).join('');
+  if(!$('petGrid').firstChild)$('petGrid').innerHTML=ORDER.map(id=>`<button class="pet" data-tilt data-pet="${id}"><img src="${big(sprite(id,'happy'),3)}" alt=""><b>${C[id].name}</b><small>${C[id].kind}</small></button>`).join('');
   document.querySelectorAll('.pet').forEach(b=>b.classList.toggle('on',b.dataset.pet===st.character));
   $('petAbout').textContent=C[tryPet||st.character].about;
   document.querySelectorAll('#styleSeg button').forEach(b=>b.classList.toggle('on',b.dataset.style===st.style));
@@ -155,14 +157,16 @@ function renderPets(){
 $('petGrid').addEventListener('mouseover',e=>{const b=e.target.closest('.pet');if(b&&tryPet!==b.dataset.pet){tryPet=b.dataset.pet;$('petAbout').textContent=C[tryPet].about;drawPet()}});
 $('petGrid').addEventListener('mouseleave',()=>{tryPet=null;renderPets();drawPet()});
 
+let hatKey='';
 function renderHats(){
   const st=S.settings,prices=Object.fromEntries(S.hat_prices);
+  const key=[S.stars,S.hats,st.hat,st.character].join('|');if(key===hatKey)return;hatKey=key;
   $('hatGrid').innerHTML=[null].concat(HAT_ORDER).map(h=>{
-    if(!h)return `<div class="hat ${!st.hat?'wearing':''}" data-try=""><div class="pic">${ic('x')}</div><b>No hat</b><span class="price">just ${C[st.character].name}</span>${st.hat?'<button class="btn" data-wear="">Remove</button>':'<button class="btn" disabled>Wearing</button>'}</div>`;
+    if(!h)return `<div class="hat ${!st.hat?'wearing':''}" data-tilt data-try=""><div class="pic">${ic('x')}</div><b>No hat</b><span class="price">just ${C[st.character].name}</span>${st.hat?'<button class="btn" data-wear="">Remove</button>':'<button class="btn" disabled>Wearing</button>'}</div>`;
     const own=S.hats.includes(h),wear=st.hat===h,p=prices[h]||0;
     const btn=wear?`<button class="btn" disabled>Wearing</button>`:own?`<button class="btn primary" data-wear="${h}">Wear</button>`:
       S.stars>=p?`<button class="btn primary" data-buy="${h}">Buy</button>`:`<button class="btn" disabled>${p-S.stars} more</button>`;
-    return `<div class="hat ${wear?'wearing':''}" data-try="${h}"><div class="pic"><img src="${hatURL(h,7)}" alt=""></div><b>${HAT_INFO[h].name}</b>${own?`<span class="owned">${ic('check')}Yours</span>`:`<span class="price">${ic('star')}${p}</span>`}${btn}</div>`}).join('');
+    return `<div class="hat ${wear?'wearing':''}" data-tilt data-try="${h}"><div class="pic"><img src="${hatURL(h,7)}" alt=""></div><b>${HAT_INFO[h].name}</b>${own?`<span class="owned">${ic('check')}Yours</span>`:`<span class="price">${ic('star')}${p}</span>`}${btn}</div>`}).join('');
 }
 $('hatGrid').addEventListener('mouseover',e=>{const h=e.target.closest('.hat');if(!h)return;const v=h.dataset.try||null;if(tryHat!==v){tryHat=v;$('tryLine').textContent=v?`Trying on the ${HAT_INFO[v].name.toLowerCase()}.`:'No hat.';drawPet()}});
 $('hatGrid').addEventListener('mouseleave',()=>{tryHat=undefined;$('tryLine').textContent='Hover a hat to try it on.';drawPet()});
@@ -244,3 +248,78 @@ function fake(cmd,args){
   if(cmd==='drank_water'){F.today.water++;F.stars++;F.today.events.push([Math.floor(Date.now()/1000),'water'])}
   if(cmd==='buy_hat'){F.hats.push(args.id);F.settings.hat=args.id}
 }
+
+/* ---------- the 3D room (Today) ---------- */
+function timeOfDay(){const h=new Date().getHours();return h>=7&&h<17?'day':h>=17&&h<20?'evening':'night'}
+const ROOM_SKY={day:['#7cc8ff','#b6e2ff'],evening:['#ff9f6e','#ffd28a'],night:['#1b2350','#2c3672']};
+function buildRoom(){
+  const t=S.today,st=S.settings,tod=timeOfDay(),R=g(view,'','room');
+  stage.parentNode.dataset.time=tod;document.querySelector('.hero').dataset.time=tod;
+  const W=['#efe6fb','#e3d6f5'];
+  // floor: wooden planks
+  const planks=tex(44,44,(x,w,h)=>{for(let y=0;y<h;y++){const row=Math.floor(y/4),c=row%2?['#d9a066','#cf9358']:['#e3ad72','#d89d60'];
+    for(let i=0;i<w;i++){px(x,i,y,rnd(i,y,7)<.22?c[1]:c[0]);if(y%4===0||(i+row*13)%22===0)px(x,i,y,'#bd8449')}}});
+  box(R,[0,-.75,0],[22,1.5,22],['#c98c52','#b97f46'],{top:planks});
+  // two walls with a baseboard
+  const wall=tex(22,16,(x,w,h)=>{noise(x,w,h,W[0],W[1],5,.15);for(let i=0;i<w;i++){px(x,i,h-1,'#d4c4ee')}});
+  box(R,[0,8,-11.5],[22,16,1],W,{front:wall});
+  box(R,[-11.5,8,0],[1,16,22],W,{right:wall});
+  // window: the sky follows the real time of day
+  const [s1,s2]=ROOM_SKY[tod];
+  const sky=tex(16,12,(x,w,h)=>{for(let y=0;y<h;y++)for(let i=0;i<w;i++)px(x,i,y,y<h/2?(rnd(i,y,3)<.2?s2:s1):(rnd(i,y,4)<.3?s1:s2));
+    if(tod==='night'){[[3,2],[11,3],[7,5],[13,8],[2,7]].forEach(([a,b])=>px(x,a,b,'#fff7c2'));px(x,12,1,'#fffbe0');px(x,13,1,'#fffbe0');px(x,12,2,'#fffbe0')}
+    else if(tod==='day'){[[2,8],[3,8],[4,8],[3,7],[10,4],[11,4],[12,4],[11,3]].forEach(([a,b])=>px(x,a,b,'#ffffff'))}
+    else{px(x,4,8,'#ffe066');px(x,5,8,'#ffe066');px(x,4,9,'#ffd23f');px(x,5,9,'#ffd23f')}});
+  const F=['#ffffff','#f1f1f6'];
+  box(R,[3,10,-10.95],[8,6,.1],[s1,s2],{front:sky});
+  box(R,[3,13.25,-10.75],[8.8,.5,.6],F);box(R,[3,6.75,-10.75],[8.8,.5,.6],F);
+  box(R,[-1.15,10,-10.75],[.5,6,.6],F);box(R,[7.15,10,-10.75],[.5,6,.6],F);
+  box(R,[3,10,-10.8],[.3,6,.3],F);box(R,[3,10,-10.8],[8,.3,.3],F);
+  box(R,[3,6.3,-10.4],[9.4,.4,1.4],F);
+  if(tod==='night'){const gl=document.createElement('div');gl.className='lampglow';const S2=12*U;gl.style.cssText+=`width:${S2}px;height:${S2}px;transform:translate3d(${-9*U-S2/2}px,${-10*U-S2/2}px,${-6*U}px)`;R.appendChild(gl)}
+  // bed (back left)
+  box(R,[-7,.6,-6],[7.4,1.2,10.4],['#c98c52','#b97f46']);
+  box(R,[-7,1.7,-6],[7,1,10],['#ffffff','#f2f2f6']);
+  box(R,[-7,2.3,-3.6],[7.2,.35,5.4],['#ff9ec4','#ff86b6'],{top:tex(8,6,(x)=>{noise(x,8,6,'#ff9ec4','#ff86b6',9,.3);for(let i=0;i<8;i+=2)px(x,i,2,'#ffd6e6')})});
+  box(R,[-7,2.6,-9.4],[5,1,2.2],['#ffffff','#f4f4f8']);
+  box(R,[-10.6,3.5,-6],[.8,5,10.4],['#c98c52','#b97f46']);
+  // rug under the pet
+  box(R,[1.5,.06,2.5],[11,.12,9],['#cdbdff','#c1afff'],{top:tex(11,9,(x,w,h)=>{noise(x,w,h,'#cdbdff','#c1afff',4,.2);for(let i=0;i<w;i++){px(x,i,0,'#ffb3cd');px(x,i,h-1,'#ffb3cd')}for(let j=0;j<h;j++){px(x,0,j,'#ffb3cd');px(x,w-1,j,'#ffb3cd')}})});
+  // a glass that fills with today's water
+  const lvl=Math.min(1,t.water/Math.max(1,st.water_goal)),wh=Math.max(.15,3.4*lvl);
+  box(R,[8,.1+wh/2,6],[2,wh,2],['rgba(64,160,255,.9)','rgba(48,140,240,.9)']);
+  box(R,[8,2,6],[2.5,4,2.5],['rgba(220,240,255,.28)','rgba(200,230,255,.38)']);
+  // plant (back right)
+  box(R,[8.5,1.25,-8.5],[3,2.5,3],['#e08a5f','#d27a4f']);
+  [[0,4.2,0,1.2,3.4,1.2],[-1,3.6,.3,1.8,1,1],[1,4.6,-.2,1.8,1,1],[0,6.2,0,1.6,1.2,1.6],[-.8,5.4,.6,1.2,.9,.9]].forEach(([a,b,c,w,h,d])=>box(R,[8.5+a,b,-8.5+c],[w,h,d],['#5cbf60','#4caf50']));
+  // shelf on the back wall with the hats you own
+  box(R,[-4,12,-10.3],[9,.5,1.8],['#c98c52','#b97f46']);
+  S.hats.slice(0,4).forEach((h,i)=>{const hg=g(R,`translate3d(${(-7.4+i*2.3)*U}px,${-12.25*U}px,${-10.3*U}px) scale3d(.32,.32,.32)`);if(HAT_INFO[h])HAT_INFO[h].b(hg,8)});
+  // star counter frame on the left wall
+  const fr=tex(6,6,(x)=>{noise(x,6,6,'#fff8e1','#fff1c4',3,.2);grid(x,1,1,['..X..','.XXX.','XXXXX','.X.X.'],{X:'#ffcf2e'})});
+  box(R,[-10.85,10,3],[.2,4,4],['#c98c52','#b97f46'],{right:fr});
+  // naps in bed when you're away or it's bedtime
+  if(['away','late','bedtime'].includes(S.reason)){const bed=g(view,`translate3d(${-7*U}px,${-2.25*U}px,${-5.2*U}px) rotateY(20deg) scale3d(.56,.56,.56)`);bed.appendChild(ANIM)}
+  else{const spot=g(view,`translate3d(${1.5*U}px,0px,${2.5*U}px) scale3d(.72,.72,.72)`);spot.appendChild(ANIM)}  // keep the pet in front of the room
+}
+
+/* drag to turn the room; it sways gently on its own */
+let baseRy=-26,roomDrag=null,dragMoved=false;
+stage.addEventListener('pointerdown',e=>{if(!stage.parentNode.classList.contains('scene'))return;roomDrag={x:e.clientX,y:e.clientY,ry:baseRy,rx};dragMoved=false;stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(!roomDrag)return;const dx=e.clientX-roomDrag.x,dy=e.clientY-roomDrag.y;if(Math.abs(dx)+Math.abs(dy)>4)dragMoved=true;
+  baseRy=Math.max(-75,Math.min(15,roomDrag.ry+dx*.4));rx=Math.max(-38,Math.min(-4,roomDrag.rx-dy*.25))});
+stage.addEventListener('pointerup',()=>{roomDrag=null});
+stage.addEventListener('click',e=>{if(dragMoved){e.stopImmediatePropagation();dragMoved=false}},true);
+(function sway(t){if(stage.parentNode&&stage.parentNode.classList&&stage.parentNode.classList.contains('scene')&&!calm){ry=baseRy+(roomDrag?0:Math.sin(t/2600)*4);applyView()}requestAnimationFrame(sway)})(0);
+
+/* ---------- cards lean toward the mouse ---------- */
+let tiltEl=null;
+document.addEventListener('pointermove',e=>{
+  const el=calm?null:e.target.closest('[data-tilt]');
+  if(tiltEl&&tiltEl!==el){tiltEl.classList.remove('tilting');tiltEl.style.transform='';tiltEl=null}
+  if(!el)return;tiltEl=el;const r=el.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
+  const k=Math.min(6,1200/Math.max(r.width,r.height));
+  el.classList.add('tilting');el.style.transform=`perspective(800px) rotateX(${(-dy*k).toFixed(2)}deg) rotateY(${(dx*k).toFixed(2)}deg) translateZ(0)`;
+  el.style.setProperty('--mx',((dx+.5)*100).toFixed(1)+'%');el.style.setProperty('--my',((dy+.5)*100).toFixed(1)+'%');
+});
+document.addEventListener('pointerleave',()=>{if(tiltEl){tiltEl.classList.remove('tilting');tiltEl.style.transform='';tiltEl=null}});

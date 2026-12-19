@@ -79,7 +79,7 @@ section:not([hidden]){animation:enter .26s var(--ease)}
 .btn .ic{width:16px;height:16px}
 
 /* ---------- today: hero ---------- */
-.hero{position:relative;display:grid;grid-template-columns:230px 1fr;gap:4px;align-items:center;border-radius:18px;padding:6px 22px 6px 4px;margin-bottom:14px;overflow:hidden;
+.hero{position:relative;display:grid;grid-template-columns:390px 1fr;gap:4px;align-items:center;border-radius:18px;padding:6px 22px 6px 4px;margin-bottom:14px;overflow:hidden;
   background:linear-gradient(160deg,color-mix(in srgb,var(--state) 13%,var(--group)) 0%,var(--group) 62%);box-shadow:0 0 0 .5px var(--sep),var(--lift);transition:background .6s var(--ease)}
 .petslot{position:relative;height:250px}
 .petslot.tall{height:290px}
@@ -89,6 +89,27 @@ section:not([hidden]){animation:enter .26s var(--ease)}
 .petslot .bubble{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:220px;width:max-content;text-align:center;z-index:5;pointer-events:none;
   font:600 12px/1.3 var(--font);background:var(--group);color:var(--text);padding:6px 10px;border-radius:11px;box-shadow:0 0 0 .5px var(--sep),0 4px 14px rgba(0,0,0,.1);transition:opacity .2s,translate .2s var(--ease)}
 .petslot .bubble.hide{opacity:0;translate:0 4px}
+
+/* the 3D room */
+.petslot.scene{height:310px;margin:-6px 0 -6px -4px;overflow:visible}
+.petslot.scene .stage3d{perspective:1100px;cursor:grab}
+.petslot.scene .stage3d:active{cursor:grabbing}
+.petslot.scene .view{top:66%}
+.petslot.scene .bubble{top:6px}
+.scene .stage3d:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:16px;transition:background 1.2s}
+.scene[data-time=evening] .stage3d:after{background:radial-gradient(60% 55% at 45% 55%,rgba(255,150,70,.12),transparent 100%)}
+.scene[data-time=night] .stage3d:after{background:radial-gradient(60% 55% at 45% 55%,rgba(255,214,120,.12),transparent 100%)}
+.lampglow{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,220,140,.55),rgba(255,200,110,0) 70%)}
+.hero[data-time=night]{background:linear-gradient(160deg,color-mix(in srgb,var(--indigo) 16%,var(--group)) 0%,var(--group) 62%)}
+
+/* cards lean toward the mouse */
+[data-tilt]{position:relative;transform-style:preserve-3d;transition:transform .5s var(--ease),box-shadow .3s;will-change:transform}
+[data-tilt].tilting{transition:transform .08s linear}
+[data-tilt]:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.35),transparent 60%);mix-blend-mode:soft-light}
+[data-tilt].tilting:after{opacity:1}
+@media (prefers-color-scheme:dark){[data-tilt]:after{background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.12),transparent 60%);mix-blend-mode:normal}}
+@media (prefers-reduced-motion:reduce){[data-tilt]{transform:none!important}}
 .status{padding:22px 0}
 .pill{display:inline-flex;align-items:center;gap:7px;font:600 12px var(--font);color:var(--state);background:color-mix(in srgb,var(--state) 13%,transparent);padding:4px 10px 4px 8px;border-radius:20px;transition:color .4s,background .4s}
 .pill i{width:7px;height:7px;border-radius:50%;background:var(--state);box-shadow:0 0 0 0 var(--state);animation:ping 2s var(--ease) infinite}
@@ -164,7 +185,6 @@ section:not([hidden]){animation:enter .26s var(--ease)}
 .caption{position:relative;z-index:2;padding:0 18px 16px;color:var(--soft);font-size:12.5px;text-align:center;min-height:36px}
 .petgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .pet{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 12px;border-radius:14px;background:var(--group);box-shadow:0 0 0 .5px var(--sep),var(--lift);text-align:center;cursor:default;transition:transform .2s var(--ease),box-shadow .2s}
-.pet:hover{transform:translateY(-2px)}
 .pet:active{transform:scale(.97)}
 .pet.on{box-shadow:0 0 0 2px var(--accent),var(--lift)}
 .pet img{width:66px;height:60px;image-rendering:pixelated}
@@ -184,7 +204,6 @@ section:not([hidden]){animation:enter .26s var(--ease)}
 .ground.none .ic{width:14px;height:14px}
 .hats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .hat{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 10px 12px;border-radius:14px;background:var(--group);box-shadow:0 0 0 .5px var(--sep),var(--lift);transition:transform .2s var(--ease),box-shadow .2s}
-.hat:hover{transform:translateY(-2px)}
 .hat.wearing{box-shadow:0 0 0 2px var(--accent),var(--lift)}
 .hat .pic{height:58px;display:grid;place-items:center}
 .hat .pic img{image-rendering:pixelated;max-height:50px;max-width:90px}
