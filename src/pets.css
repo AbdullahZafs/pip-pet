@@ -78,7 +78,7 @@
 /* flat pixel style */
 .pixpet{position:absolute;image-rendering:pixelated;pointer-events:none}
 .pixground{position:absolute;image-rendering:pixelated}
-[data-style=pixel] .view{top:80%}
+
 
 /* penguin flippers, chip light */
 .flipL{animation:flipL var(--flip,1.6s) ease-in-out infinite alternate}
@@ -90,3 +90,26 @@
 @keyframes blink{50%{opacity:.25}}
 .m-sleeping .blink{animation:none;opacity:.3}
 @media (prefers-reduced-motion:reduce){.anim,.flapL,.flapR,.flipL,.flipR,.nudge .view{animation:none!important}}
+
+/* smooth styles (vector.js): parts that move */
+.vecpet{position:absolute;pointer-events:none}
+.vecpet svg{width:100%;height:100%;overflow:visible;display:block}
+.v-wingL,.v-wingR,.v-tail,.v-flipL,.v-flipR,.v-eyes{transform-box:fill-box}
+.v-wingL{transform-origin:100% 100%;animation:vwingL var(--flap,.13s) ease-in-out infinite alternate}
+.v-wingR{transform-origin:0% 100%;animation:vwingR var(--flap,.13s) ease-in-out infinite alternate}
+@keyframes vwingL{from{transform:rotate(-6deg)}to{transform:rotate(14deg)}}
+@keyframes vwingR{from{transform:rotate(6deg)}to{transform:rotate(-14deg)}}
+.v-tail{transform-origin:0% 100%;animation:vtail var(--wag,1.4s) ease-in-out infinite alternate}
+@keyframes vtail{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
+.v-flipL{transform-origin:80% 10%;animation:vflipL var(--flip,1.6s) ease-in-out infinite alternate}
+.v-flipR{transform-origin:20% 10%;animation:vflipR var(--flip,1.6s) ease-in-out infinite alternate}
+@keyframes vflipL{to{transform:rotate(14deg)}}@keyframes vflipR{to{transform:rotate(-14deg)}}
+.v-steam{animation:vsteam 2.6s linear infinite}.v-steam.d2{animation-delay:-.9s}.v-steam.d3{animation-delay:-1.7s}
+@keyframes vsteam{0%{transform:translateY(8px);opacity:0}30%{opacity:.9}100%{transform:translateY(-14px);opacity:0}}
+.v-blink{animation:blink 1.8s steps(1) infinite}
+.v-eyes{transform-origin:50% 50%;animation:vblinkeye 4.6s infinite}
+@keyframes vblinkeye{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.m-sleeping .v-wingL,.m-sleeping .v-wingR,.m-sad .v-tail,.m-sleeping .v-tail,.m-sleeping .v-flipL,.m-sleeping .v-flipR{animation:none}
+.m-sad .v-steam,.m-sleeping .v-steam{animation-duration:5s}
+@media (prefers-reduced-motion:reduce){.v-wingL,.v-wingR,.v-tail,.v-flipL,.v-flipR,.v-steam,.v-eyes{animation:none}}
+.vfx{display:grid;place-items:center;line-height:1;opacity:.9}

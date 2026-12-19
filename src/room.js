@@ -52,7 +52,7 @@ function placePet(){
 function drawPet(){
   if(!S||!stage.parentNode.matches('[data-slot]'))return;
   const st=S.settings,tall=stage.parentNode.classList.contains('tall');
-  const scene=stage.parentNode.classList.contains('scene');
+  const scene=stage.parentNode.classList.contains('scene')&&st.style==='blocky';
   const want={id:tryPet||st.character,style:st.style,ground:scene?'none':st.ground,size:tall?'l':'m',hat:tryHat!==undefined?tryHat:st.hat,
     room:scene?[S.today.water,st.water_goal,S.hats.join(),timeOfDay(),S.reason==='away'||S.reason==='late'||S.reason==='bedtime'].join('|'):''};
   const key=JSON.stringify(want);
@@ -62,19 +62,24 @@ function drawPet(){
 function markTrick(){}
 const TRICKS_BY={billo:TRICKS,bee:BEE_TRICKS,flower:FLOWER_TRICKS};
 async function trick(id){
-  const set=PET.style==='pixel'||!TRICKS_BY[cur]?GENERIC_TRICKS:TRICKS_BY[cur];if(!set[id]||!ANIM||busy)return;
+  const set=PET.style!=='blocky'||!TRICKS_BY[cur]?GENERIC_TRICKS:TRICKS_BY[cur];if(!set[id]||!ANIM||busy)return;
   const tk=++trickTok;busy=true;clearFx();stage.className='stage3d m-trick';
   try{await set[id].run(tk)}catch(e){return}
   if(tk!==trickTok)return;resetRig();ANIM.getAnimations().forEach(a=>a.cancel());busy=false;setMood(mood,false);
 }
-const danceId=()=>PET.style==='pixel'||!TRICKS_BY[cur]?'dance':cur==='bee'?'waggle':cur==='billo'?'zoomies':'bloom';
+const danceId=()=>PET.style!=='blocky'||!TRICKS_BY[cur]?'dance':cur==='bee'?'waggle':cur==='billo'?'zoomies':'bloom';
 stage.addEventListener('click',()=>{if(busy)return;clearTimeout(loveTimer);setMood('love',true);loveTimer=setTimeout(()=>setMood(baseMood),2400)});
-setInterval(()=>{if(!busy&&S&&S.reason==='happy'&&S.settings.tricks&&!document.hidden&&tryHat===undefined&&!tryPet){const ids=Object.keys(PET.style==='pixel'||!TRICKS_BY[cur]?GENERIC_TRICKS:TRICKS_BY[cur]).filter(t=>!['water','knock'].includes(t));trick(pick(ids))}},30000);
+setInterval(()=>{if(!busy&&S&&S.reason==='happy'&&S.settings.tricks&&!document.hidden&&tryHat===undefined&&!tryPet){const ids=Object.keys(PET.style!=='blocky'||!TRICKS_BY[cur]?GENERIC_TRICKS:TRICKS_BY[cur]).filter(t=>!['water','knock'].includes(t));trick(pick(ids))}},30000);
+
+/* a picture of a pet in the chosen style */
+function thumbURL(id,m,hat,style){style=style||S.settings.style;
+  if(VSTYLES.includes(style))return vecURL(id,m,style,hat);
+  return big(hat?pixelPet(id,m,hat):sprite(id,m),3)}
 
 /* ---------- render ---------- */
 function render(){
   const st=S.settings,c=C[st.character]||C.bee,t=S.today;
-  $('meImg').src=big(pixelPet(st.character,'happy',st.hat),2);$('meName').textContent=c.name;
+  $('meImg').src=thumbURL(st.character,'happy',st.hat);$('meName').textContent=c.name;
   countTo($('starCount'),S.stars);countTo($('starCount2'),S.stars);
 
   // header
@@ -147,10 +152,12 @@ $('weekSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(
 
 function renderPets(){
   const st=S.settings;
-  if(!$('petGrid').firstChild)$('petGrid').innerHTML=ORDER.map(id=>`<button class="pet" data-tilt data-pet="${id}"><img src="${big(sprite(id,'happy'),3)}" alt=""><b>${C[id].name}</b><small>${C[id].kind}</small></button>`).join('');
+  if($('petGrid').dataset.style!==st.style){$('petGrid').dataset.style=st.style;$('petGrid').innerHTML=ORDER.map(id=>`<button class="pet" data-pet="${id}"><img src="${thumbURL(id,'happy')}" alt=""><b>${C[id].name}</b><small>${C[id].kind}</small></button>`).join('')}
+  const sk=st.character+st.style+st.hat;if($('styleGrid').dataset.k!==sk){$('styleGrid').dataset.k=sk;$('styleGrid').innerHTML=Object.keys(VSTYLE_NAME).map(k=>`<button class="stylebtn" data-style="${k}"><img src="${thumbURL(st.character,'happy',st.hat,k)}" alt=""><span>${VSTYLE_NAME[k]}</span></button>`).join('')}
+  document.querySelectorAll('.stylebtn').forEach(b=>b.classList.toggle('on',b.dataset.style===st.style));
+  $('groundField').hidden=VSTYLES.includes(st.style);
   document.querySelectorAll('.pet').forEach(b=>b.classList.toggle('on',b.dataset.pet===st.character));
   $('petAbout').textContent=C[tryPet||st.character].about;
-  document.querySelectorAll('#styleSeg button').forEach(b=>b.classList.toggle('on',b.dataset.style===st.style));
   document.querySelectorAll('#sizeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.size===st.size));
   if(!$('grounds').firstChild)$('grounds').innerHTML=Object.keys(GROUNDS).map(k=>{const G=GROUNDS[k],img=G.face?G.face():G.top?G.top():'';
     return `<button class="ground ${img?'':'none'}" data-ground="${k}" title="${G.name}" ${img?`style="background-image:url(${img})"`:''}>${img?'':ic('x')}</button>`}).join('');
@@ -161,13 +168,13 @@ function renderPets(){
 let hatKey='';
 function renderHats(){
   const st=S.settings,prices=Object.fromEntries(S.hat_prices);
-  const key=[S.stars,S.hats,st.hat,st.character].join('|');if(key===hatKey)return;hatKey=key;
+  const key=[S.stars,S.hats,st.hat,st.character,st.style].join('|');if(key===hatKey)return;hatKey=key;
   $('hatGrid').innerHTML=[null].concat(HAT_ORDER).map(h=>{
-    if(!h)return `<div class="hat ${!st.hat?'wearing':''}" data-tilt data-try=""><div class="pic">${ic('x')}</div><b>No hat</b><span class="price">just ${C[st.character].name}</span>${st.hat?'<button class="btn" data-wear="">Remove</button>':'<button class="btn" disabled>Wearing</button>'}</div>`;
+    if(!h)return `<div class="hat ${!st.hat?'wearing':''}" data-try=""><div class="pic">${ic('x')}</div><b>No hat</b><span class="price">just ${C[st.character].name}</span>${st.hat?'<button class="btn" data-wear="">Remove</button>':'<button class="btn" disabled>Wearing</button>'}</div>`;
     const own=S.hats.includes(h),wear=st.hat===h,p=prices[h]||0;
     const btn=wear?`<button class="btn" disabled>Wearing</button>`:own?`<button class="btn primary" data-wear="${h}">Wear</button>`:
       S.stars>=p?`<button class="btn primary" data-buy="${h}">Buy</button>`:`<button class="btn" disabled>${p-S.stars} more</button>`;
-    return `<div class="hat ${wear?'wearing':''}" data-tilt data-try="${h}"><div class="pic"><img src="${hatURL(h,7)}" alt=""></div><b>${HAT_INFO[h].name}</b>${own?`<span class="owned">${ic('check')}Yours</span>`:`<span class="price">${ic('star')}${p}</span>`}${btn}</div>`}).join('');
+    return `<div class="hat ${wear?'wearing':''}" data-try="${h}"><div class="pic"><img src="${VSTYLES.includes(st.style)?vecHatURL(h,st.style):hatURL(h,7)}" alt=""></div><b>${HAT_INFO[h].name}</b>${own?`<span class="owned">${ic('check')}Yours</span>`:`<span class="price">${ic('star')}${p}</span>`}${btn}</div>`}).join('');
 }
 $('hatGrid').addEventListener('click',e=>{if(e.target.closest('button'))return;const h=e.target.closest('.hat');if(!h)return;const v=h.dataset.try||null;
   tryHat=tryHat===v?undefined:v;document.querySelectorAll('.hat').forEach(x=>x.classList.toggle('trying',tryHat!==undefined&&(x.dataset.try||null)===tryHat));

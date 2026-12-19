@@ -41,8 +41,8 @@ function chime(kind){
 
 /* ---------- tricks + dances ---------- */
 const TRICKS_BY={billo:TRICKS,bee:BEE_TRICKS,flower:FLOWER_TRICKS};
-const trickSet=()=>PET.style==='pixel'?GENERIC_TRICKS:(TRICKS_BY[cur]||GENERIC_TRICKS);
-const refsReady=()=>!!ANIM&&(PET.style==='pixel'||!TRICKS_BY[cur]||(cur==='billo'?!!RIG:cur==='bee'?!!BEE:!!FL));
+const trickSet=()=>PET.style!=='blocky'?GENERIC_TRICKS:(TRICKS_BY[cur]||GENERIC_TRICKS);
+const refsReady=()=>!!ANIM&&(PET.style!=='blocky'||!TRICKS_BY[cur]||(cur==='billo'?!!RIG:cur==='bee'?!!BEE:!!FL));
 function markTrick(){}
 async function runTrick(id){
   const set=trickSet();if(!set[id]||!refsReady())return false;
@@ -53,7 +53,7 @@ async function runTrick(id){
   resetRig();if(ANIM)ANIM.getAnimations().forEach(a=>a.cancel());busy=false;curTrick=null;return true;
 }
 function danceFor(kind){
-  if(PET.style==='pixel')return 'dance';
+  if(PET.style!=='blocky')return 'dance';
   if(cur==='bee')return 'waggle';
   if(cur==='billo')return kind==='escape'?'knock':'zoomies';
   if(cur==='flower')return kind==='water'?'water':'bloom';

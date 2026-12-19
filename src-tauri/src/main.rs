@@ -240,7 +240,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .iter()
         .map(|(id, label)| CheckMenuItem::with_id(app, format!("pet:{id}"), *label, true, s.character == *id, None::<&str>))
         .collect::<Result<_, _>>()?;
-    let styles: Vec<CheckMenuItem<Wry>> = [("blocky", "🧱 Blocky 3D"), ("pixel", "👾 Flat pixel")]
+    let styles: Vec<CheckMenuItem<Wry>> = [("soft", "Soft"), ("flat", "Flat"), ("outline", "Outline"), ("glass", "Glass"), ("blocky", "Blocky 3D"), ("pixel", "Pixel")]
         .iter()
         .map(|(id, label)| CheckMenuItem::with_id(app, format!("style:{id}"), *label, true, s.style == *id, None::<&str>))
         .collect::<Result<_, _>>()?;

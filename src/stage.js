@@ -4,13 +4,14 @@ const stage=document.getElementById('stage'),view=document.getElementById('view'
 let cur='bee',mood='happy',baseMood='happy',rx=-14,ry=-24,loveTimer=null,fxTimer=null;
 /* look settings, filled in from the Rust brain */
 const PET={style:'blocky',ground:'lilac',size:'m',hat:null};
-let pixImg=null;
+let pixImg=null,vecEl=null;
 
-function applyView(){view.style.transform=PET.style==='pixel'?'none':`rotateX(${rx}deg) rotateY(${ry}deg)`}
+function applyView(){view.style.transform=PET.style!=='blocky'?'none':`rotateX(${rx}deg) rotateY(${ry}deg)`}
 function build(){
-  U={s:7,m:9,l:12}[PET.size]||9;view.innerHTML='';seedN=1;RIG=null;BEE=null;FL=null;ANIM=null;pixImg=null;faceEl=null;
+  U={s:7,m:9,l:12}[PET.size]||9;view.innerHTML='';seedN=1;RIG=null;BEE=null;FL=null;ANIM=null;pixImg=null;vecEl=null;faceEl=null;
   document.body.dataset.style=PET.style;
   if(PET.style==='pixel'){buildPixel();applyView();return}
+  if(VSTYLES.includes(PET.style)){buildVector();applyView();return}
   ground(view,PET.ground);ANIM=g(view,'','anim');BUILD[cur](ANIM,mood);addHat(PET.hat);applyView();
 }
 
@@ -24,8 +25,14 @@ function buildPixel(){
   pixImg=document.createElement('img');pixImg.className='pixpet';pixImg.style.cssText=`width:${W}px;height:${H}px;left:${-W/2}px;top:${-H+k}px`;
   ANIM.appendChild(pixImg);drawPixel();
 }
+/* smooth styles (soft, flat, outline, glass): one SVG, same mood motion */
+function buildVector(){
+  const W=Math.round(U*19);ANIM=g(view,'','anim');
+  vecEl=document.createElement('div');vecEl.className='vecpet';vecEl.style.cssText=`width:${W}px;height:${W}px;left:${-W/2}px;top:${-W*.93}px`;
+  ANIM.appendChild(vecEl);drawPixel();
+}
 function groundTopColor(k){return {lilac:'#ece4ff',grass:'#6cc04a',snow:'#f7faff',sand:'#f2d98b',stone:'#a3a3a3'}[k]||'#ece4ff'}
-function drawPixel(face){if(pixImg)pixImg.src=pixelPet(cur,face||mood,PET.hat).toDataURL()}
+function drawPixel(face){if(pixImg)pixImg.src=pixelPet(cur,face||mood,PET.hat).toDataURL();if(vecEl)vecEl.innerHTML=vectorPet(cur,face||mood,PET.style,PET.hat)}
 
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
@@ -48,7 +55,15 @@ function showBubble(text,keep){
 }
 let stickyBubble=false;
 
-function fx(m,opt){opt=opt||{};const i=iconURL(m,Math.max(3,Math.round(U/2.3))),e=document.createElement('img');e.src=i.url;e.className=opt.stick?'stick':'fx';
+/* floating icons: pixel art for blocky/pixel, matching line icons for the smooth styles */
+const VFX={party:['star','#ffb800'],star:['star','#ffb800'],love:['heart','#ff4f8b'],thirsty:['drop','#4aa8f0'],sleeping:['z','#8b8bd0']};
+function fx(m,opt){opt=opt||{};
+  if(typeof VSTYLES!=='undefined'&&VSTYLES.includes(PET.style)){const v=VFX[m];if(!v)return null;
+    const e=document.createElement('span'),sz=Math.round(U*2.2);e.className=(opt.stick?'stick':'fx')+' vfx';e.style.cssText=`width:${sz}px;height:${sz}px;color:${v[1]};font:700 ${sz}px -apple-system,system-ui`;
+    e.innerHTML=v[0]==='z'?'z':`<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round">${ICONS[v[0]]}</svg>`;
+    const W=stage.clientWidth,H=stage.clientHeight;e.style.left=(opt.x!=null?opt.x:W/2+(Math.random()*W*.36-W*.18))+'px';e.style.top=(opt.y!=null?opt.y:H*.38+Math.random()*30)+'px';
+    e.dataset.fx=1;stage.appendChild(e);if(!opt.stick)setTimeout(()=>e.remove(),2300);return e}
+  const i=iconURL(m,Math.max(3,Math.round(U/2.3))),e=document.createElement('img');e.src=i.url;e.className=opt.stick?'stick':'fx';
   e.style.width=i.w+'px';e.style.height=i.h+'px';const W=stage.clientWidth,H=stage.clientHeight;
   e.style.left=(opt.x!=null?opt.x:W/2+(Math.random()*W*.36-W*.18))+'px';e.style.top=(opt.y!=null?opt.y:H*.38+Math.random()*30)+'px';
   e.dataset.fx=1;stage.appendChild(e);if(!opt.stick)setTimeout(()=>e.remove(),2300);return e}

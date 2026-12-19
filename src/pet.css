@@ -44,3 +44,6 @@ body:hover .bar{opacity:1;translate:0 0;pointer-events:auto}
 .eyering b{position:absolute;inset:0;display:grid;place-items:center;font:600 19px -apple-system,BlinkMacSystemFont,system-ui;font-variant-numeric:tabular-nums;color:#3a2b3f}
 
 @media (prefers-reduced-motion:reduce){.anim,.flapL,.flapR,.nudge .view{animation:none!important}}
+
+/* flat styles stand a little lower in the pet window */
+body:not([data-style=blocky]) .view{top:80%}

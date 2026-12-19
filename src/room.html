@@ -101,14 +101,16 @@
     <header class="pane"><h1>Pets &amp; Look</h1></header>
     <div class="split">
       <div>
+        <h4 class="first">Style</h4>
+        <div class="stylegrid" id="styleGrid"></div>
+        <h4>Pet</h4>
         <div class="petgrid" id="petGrid"></div>
       </div>
       <div class="sticky">
         <div class="card preview"><div class="petslot tall" data-slot></div><p class="caption" id="petAbout"></p></div>
         <div class="card form">
-          <label><span>Style</span><div class="seg small" id="styleSeg"><button data-style="blocky">Blocky 3D</button><button data-style="pixel">Flat pixel</button></div></label>
-          <label><span>Size</span><div class="seg small" id="sizeSeg"><button data-size="s">S</button><button data-size="m">M</button><button data-size="l">L</button></div></label>
-          <div class="field"><span>Ground</span><div class="grounds" id="grounds"></div></div>
+                    <label><span>Size</span><div class="seg small" id="sizeSeg"><button data-size="s">S</button><button data-size="m">M</button><button data-size="l">L</button></div></label>
+          <div class="field" id="groundField"><span>Ground</span><div class="grounds" id="grounds"></div></div>
         </div>
       </div>
     </div>
@@ -189,6 +191,7 @@
 <script src="icons.js"></script>
 <script src="characters.js"></script>
 <script src="extras.js"></script>
+<script src="vector.js"></script>
 <script src="stage.js"></script>
 <script src="tricks.js"></script>
 <script src="room.js"></script>
