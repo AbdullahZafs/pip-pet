@@ -9,8 +9,8 @@ const clock=()=>new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit
 const REASON_MOOD={happy:'happy',thirsty:'thirsty',tired:'tired',bedtime:'tired',late:'sad',doom:'sad',angry:'angry',away:'sleeping'};
 const BED={
   any:[()=>`it's ${clock()}… bedtime 🌙`,()=>'screens off, sweet dreams? 💤',()=>'I\'m yawning… you too 🥱',()=>'sleep now, more fun tomorrow ✨',()=>'your eyes want the pillow 🛏️'],
-  cup:[()=>`${clock()} ho gaye! so jao 🌙`,()=>'kal subah phir milenge ☕',()=>'late ho gaya, jldi so jao 😌'],
-  billo:[()=>`${clock()}! billi bhi so gayi 🌙`,()=>'phone neeche, aankhen band 😴'],
+  cup:[()=>`${clock()} ho gaye! so jao 🌙`,()=>'see you tomorrow morning ☕',()=>'it\'s late, go to sleep soon 😌'],
+  billo:[()=>`${clock()}! billi bhi so gayi 🌙`,()=>'phone down, eyes closed 😴'],
   bee:[()=>`${clock()}… even bees sleep 🐝🌙`,()=>'hive is closed, goodnight bzz'],
   chip:[()=>`${clock()}… time for sleep mode 💤`,()=>'shutting down for the night?'],
 };
@@ -66,7 +66,7 @@ function cheerLine(kind,s){
   const t=s.today,goal=s.settings.water_goal;
   if(kind==='water')return t.water>=goal&&t.water-1<goal?`💧 ${t.water}/${goal}! goal done today 🏆`:`💧 ${t.water}/${goal} today! ${pick(['so proud of you','hydrated hero','glug glug yay','you\'re glowing'])} ⭐`;
   if(kind==='eye')return `👀 eye break done! ${pick(['eyes say thank you','20-20-20 champ','fresh eyes ✨'])} ⭐`;
-  if(kind==='stretch')return `🙆 nice stretch! ${pick(['so bendy','feel better?','your back says shukriya'])} ⭐`;
+  if(kind==='stretch')return `🙆 nice stretch! ${pick(['so bendy','feel better?','your back says thank you'])} ⭐`;
   if(kind==='escape')return pick(['you closed it!! 🎉 I\'m so proud ⭐','phew, I\'m calm again 😌 ⭐','that\'s my human! 📵 ⭐']);
   if(kind==='welcome')return pick(['welcome back! 👋','you\'re back! I missed you','hi again! 💗']);
   return pick(C[cur].lines.party);
@@ -167,7 +167,7 @@ document.getElementById('bar').addEventListener('click',e=>{
 /* ---------- start ---------- */
 (async function start(){
   const s=await invoke('get_state');applyState(s,true);showState(true);
-  if(!TAURI){const q=new URLSearchParams(location.search);if(q.get('do')==='drink')setTimeout(()=>invoke('drank_water'),400);if(q.get('do')==='eye')setTimeout(startEyeBreak,400);return}
+  if(!TAURI){const q=new URLSearchParams(location.search);if(q.get('mood'))setTimeout(()=>{celebrating=true;setMood(q.get('mood'),true)},300);if(q.get('do')==='drink')setTimeout(()=>invoke('drank_water'),400);if(q.get('do')==='eye')setTimeout(startEyeBreak,400);return}
   const {listen}=TAURI.event;
   listen('pet-state',e=>applyState(e.payload));
   listen('celebrate',e=>celebrate(e.payload.kind,e.payload.state));

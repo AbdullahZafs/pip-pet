@@ -163,6 +163,9 @@ impl Brain {
             escaped: false,
             dirty: false,
         };
+        if b.saved.settings.style == "glass" {
+            b.saved.settings.style = "soft".into(); // Glass style was removed
+        }
         b.new_day_check();
         b
     }

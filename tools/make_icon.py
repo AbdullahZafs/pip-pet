@@ -1,4 +1,4 @@
-"""Draws Pip's app icon (Shehdi the bee, pixel style) -> tools/icon.png.
+"""Draws Pip's app icon (Honey the bee, pixel style) -> tools/icon.png.
 Then run: npm run icons   (makes every size for Mac, Windows and Linux)."""
 from PIL import Image, ImageDraw
 import os

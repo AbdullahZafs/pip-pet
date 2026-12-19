@@ -26,16 +26,19 @@ use tauri_plugin_global_shortcut::ShortcutState;
 
 const WATER_SHORTCUT: &str = "Ctrl+Alt+W";
 
-const PETS: [(&str, &str); 9] = [
-    ("bee", "🐝 Shehdi the bee"),
-    ("flower", "🌸 Gul the flower"),
+const PETS: [(&str, &str); 12] = [
+    ("bee", "🐝 Honey the bee"),
+    ("flower", "🌸 Petal the flower"),
     ("pip", "☁️ Pip the marshmallow"),
-    ("cup", "☕ Chai the tea cup"),
-    ("mano", "🐱 Mano the grey cat"),
-    ("billo", "🧡 Billo the orange cat"),
-    ("penguin", "🐧 Barfi the penguin"),
+    ("cup", "☕ Cuppa the tea cup"),
+    ("mano", "🐱 Misty the grey cat"),
+    ("billo", "🧡 Ginger the orange cat"),
+    ("penguin", "🐧 Frost the penguin"),
     ("chip", "💾 Chippy the computer chip"),
-    ("shroom", "🍄 Khumbi the mushroom"),
+    ("shroom", "🍄 Button the mushroom"),
+    ("orbit", "🪐 Orbit the space critter"),
+    ("monkey", "🐒 Coco the cheeky monkey"),
+    ("dragon", "🐉 Ember the little dragon"),
 ];
 
 type BrainState = Mutex<Brain>;
@@ -240,7 +243,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .iter()
         .map(|(id, label)| CheckMenuItem::with_id(app, format!("pet:{id}"), *label, true, s.character == *id, None::<&str>))
         .collect::<Result<_, _>>()?;
-    let styles: Vec<CheckMenuItem<Wry>> = [("soft", "Soft"), ("flat", "Flat"), ("outline", "Outline"), ("glass", "Glass"), ("blocky", "Blocky 3D"), ("pixel", "Pixel")]
+    let styles: Vec<CheckMenuItem<Wry>> = [("soft", "Soft"), ("flat", "Flat"), ("outline", "Outline"), ("blocky", "Blocky 3D"), ("pixel", "Pixel")]
         .iter()
         .map(|(id, label)| CheckMenuItem::with_id(app, format!("style:{id}"), *label, true, s.style == *id, None::<&str>))
         .collect::<Result<_, _>>()?;
@@ -427,6 +430,15 @@ fn main() {
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
             let path = app.path().app_data_dir()?.join("pip.json");
+            // the app id changed from com.atikalabs.pip: bring old settings + stats along once
+            if !path.exists() {
+                if let Some(old) = path.parent().and_then(|d| d.parent()).map(|d| d.join("com.atikalabs.pip").join("pip.json")) {
+                    if old.exists() {
+                        let _ = std::fs::create_dir_all(path.parent().unwrap());
+                        let _ = std::fs::copy(&old, &path);
+                    }
+                }
+            }
             let mut b = Brain::load(path);
             b.tick(0, None);
             let autostart = b.saved.settings.autostart;

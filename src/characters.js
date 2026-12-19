@@ -1,5 +1,5 @@
 /* Pip characters: pixel faces, moods and the 3D cube builder.
-   Copied from Atika Labs/Pip-Characters.html (15 Dec 2026). Atika: edit the characters here. */
+   By Abdullah Zafar. Edit the characters here. */
 /* ---------- pixel helpers ---------- */
 function rnd(x,y,s){let n=Math.sin(x*12.9898+y*78.233+s*37.719)*43758.5453;return n-Math.floor(n)}
 function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
@@ -14,7 +14,7 @@ const MOOD_LABEL={happy:'Happy',love:'Love',party:'Party',tired:'Tired eyes',thi
 
 /* ---------- characters ---------- */
 const C={
-  bee:{name:'Shehdi',kind:'the honeybee',w:10,h:8,ey:2,my:5,base:'#ffc93c',shade:'#ffb627',blush:'#ff8fab',outline:'#5b3a29',
+  bee:{name:'Honey',kind:'the honeybee',w:10,h:8,ey:2,my:5,base:'#ffc93c',shade:'#ffb627',blush:'#ff8fab',outline:'#5b3a29',
     extra:(c,w)=>{for(let x=0;x<w;x++)if(rnd(x,0,9)<.55)px(c,x,0,'#6e4632')},
     about:'Busy, buzzy, a bit dramatic. Flies loops, visits flowers, does the real honeybee waggle dance, and sometimes bonks into your screen.',
     lines:{happy:['bzz! hi friend 🍯','what a sweet day','buzzing with you today'],love:['you\'re my favourite human 💛','bzz… that tickles','honey, you\'re the best'],
@@ -28,30 +28,30 @@ const C={
       party:['yay, you took a break! 🎉','woohoo!! 🥳','that\'s my human!'],tired:['staring contest? you win… now rest','eyes need a little break 👀','look far away for me?'],
       thirsty:['glug glug time? 💧','water break? 🥤','I\'m a bit dry…'],sad:['one more video? please no 🥺','I miss you…','let\'s close that tab together?'],
       sleeping:['zzz… 2am again?','zzz…','sleepy cube mode']}},
-  cup:{name:'Chai',kind:'the tea cup',w:8,h:9,ey:2,my:5,base:'#fdfdfd',shade:'#eef0f3',blush:'#ffb0c8',outline:'#b49bc9',
+  cup:{name:'Cuppa',kind:'the tea cup',w:8,h:9,ey:2,my:5,base:'#fdfdfd',shade:'#eef0f3',blush:'#ffb0c8',outline:'#b49bc9',
     extra:(c,w)=>{for(let x=0;x<w;x++){px(c,x,7,rnd(x,7,2)<.2?'#ff7aa8':'#ff8fb8')}},
-    about:'Warm and chatty. Every break is a chai break. Talks a bit desi.',
-    lines:{happy:['garam chai, garam vibes ☕','chai ready, are you?','sab theek, sab badhiya'],love:['you + me = chai biscuits 🍪','aww, shukriya!','meri favourite insaan'],
-      party:['break mil gaya! 🎉','chai break = best break','wah wah!'],tired:['aankhen thak gayi… look out the window','screen se thora door?','20 second break, jldi 😌'],
-      thirsty:['pani bhi peelo, sirf chai nahi 💧','one glass of water please','paani paani!'],sad:['thandi ho gayi main… like your scrolling 😔','bas karo reels 🥺','I\'m getting cold…'],
-      sleeping:['zzz… kal subah phir milenge','zzz… chai dreams','so jao, late ho gaya']}},
-  mano:{name:'Mano',kind:'the grey cat',w:10,h:8,ey:2,my:5,base:'#cfcbdc',shade:'#c1bcd2',blush:'#ff9fc0',outline:'#6f6788',
+    about:'Warm and chatty. Every break is a tea break.',
+    lines:{happy:['hot tea, warm vibes ☕','tea\'s ready, are you?','all good, all cosy'],love:['you + me = tea and biscuits 🍪','aww, thank you!','my favourite human'],
+      party:['break time! 🎉','tea break = best break','bravo!'],tired:['tired eyes… look out the window','a little away from the screen?','20 second break, quick 😌'],
+      thirsty:['drink water too, not just tea 💧','one glass of water please','water, water!'],sad:['I\'m going cold… like your scrolling 😔','enough reels 🥺','I\'m getting cold…'],
+      sleeping:['zzz… see you in the morning','zzz… tea dreams','go to sleep, it\'s late']}},
+  mano:{name:'Misty',kind:'the grey cat',w:10,h:8,ey:2,my:5,base:'#cfcbdc',shade:'#c1bcd2',blush:'#ff9fc0',outline:'#6f6788',
     extra:(c)=>catMuzzle(c,'#ffffff','#f1eef8'),
     about:'Calm and sleepy. Teaches you the slow blink, which is how cats say "I trust you".',
     lines:{happy:['meow! hi hooman 🐾','I sat on your keyboard, you\'re welcome','purr-fect day'],love:['purrrr… 💗','head boop! 🐾','ok one more scratch'],
       party:['ZOOMIES!! 🎉','you took a break, I did a flip','meow meow meow!'],tired:['slow blink… you try too 😌','look away like a cat at a wall','eyes need a cat nap'],
       thirsty:['my bowl is empty… and yours? 💧','water o\'clock 🥤','sip, then pats'],sad:['more reels? I\'m right here… 🥺','I\'m cuter than that video','meow… (sad)'],
       sleeping:['zzz… cat nap','zzz… dreaming of fish','do not disturb, very busy sleeping']}},
-  billo:{name:'Billo',kind:'the orange tabby',w:10,h:8,ey:2,my:5,base:'#ffb45c',shade:'#ffa443',blush:'#ff8fab',outline:'#a85a1c',
+  billo:{name:'Ginger',kind:'the orange tabby',w:10,h:8,ey:2,my:5,base:'#ffb45c',shade:'#ffa443',blush:'#ff8fab',outline:'#a85a1c',
     extra:(c)=>{[3,5,7].forEach(x=>px(c,x,0,'#e07b2a'));[4,6].forEach(x=>px(c,x,1,'#e07b2a'));catMuzzle(c,'#fff1df','#ffe6c8')},
     about:'Chaotic and loving, with one shared orange brain cell. Knocks your phone off the table, gets the zoomies, panics at cucumbers.',
-    lines:{happy:['meow, kya haal hai? 🐾','sab set hai boss','orange cat energy ☀️'],love:['purr purr, shukriya 💗','aur pyaar karo','I love you (don\'t tell Mano)'],
-      party:['zoomies time!! 🎉','break mil gaya, let\'s gooo','wah billo wah!'],tired:['aankhen band karo, thora sa 😌','screen se door, jldi','20 seconds, window ki taraf 🪟'],
-      thirsty:['doodh nahi, pani! 💧','pani peelo pehle','glass of water, please?'],sad:['mujhe ignore kar rahe ho? 🥺','phone neeche rakh do…','I will knock that phone off the table 📱'],
-      sleeping:['zzz… billi ki neend','zzz… dreaming of chicken','so raha hoon, shh']}}
+    lines:{happy:['meow, how\'s it going? 🐾','all set, boss','orange cat energy ☀️'],love:['purr purr, thank you 💗','more pets please','I love you (don\'t tell Mano)'],
+      party:['zoomies time!! 🎉','break time, let\'s gooo','go Ginger go!'],tired:['close your eyes for a bit 😌','away from the screen, quick','20 seconds, out the window 🪟'],
+      thirsty:['not milk, water! 💧','drink some water first','glass of water, please?'],sad:['are you ignoring me? 🥺','put the phone down…','I will knock that phone off the table 📱'],
+      sleeping:['zzz… cat nap','zzz… dreaming of chicken','sleeping, shh']}}
 };
 function catMuzzle(c,a,b){for(let y=5;y<8;y++)for(let x=3;x<7;x++)px(c,x,y,rnd(x,y,3)<.25?b:a);px(c,4,4,'#ff7aa8');px(c,5,4,'#ff7aa8');[0,9].forEach(x=>{px(c,x,6,'#6d6480');px(c,x,7,'#6d6480')})}
-C.flower={name:'Gul',kind:'the flower',w:8,h:7,ey:2,my:4,base:'#ffe27a',shade:'#ffd650',blush:'#ff8fab',outline:'#c2577f',extra:null,
+C.flower={name:'Petal',kind:'the flower',w:8,h:7,ey:2,my:4,base:'#ffe27a',shade:'#ffd650',blush:'#ff8fab',outline:'#c2577f',extra:null,
   about:'Gentle and sunny. Shines when you take care of yourself, wilts a little when you forget to drink water.',
   lines:{happy:['hello sunshine! 🌸','I\'m blooming today','you look lovely today'],love:['aww, I\'m blushing 🌷','you make me bloom 💗','a bee AND you? lucky me'],
     party:['I\'m SHINING ✨','full bloom!!','sparkle sparkle ✨'],tired:['drooping a little… rest your eyes too?','even flowers need shade 🌥️','close your eyes for 20 seconds?'],

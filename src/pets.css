@@ -116,3 +116,12 @@
 .m-sad .v-steam,.m-sleeping .v-steam{animation-duration:5s}
 @media (prefers-reduced-motion:reduce){.v-wingL,.v-wingR,.v-tail,.v-flipL,.v-flipR,.v-steam,.v-eyes{animation:none}}
 .vfx{display:grid;place-items:center;line-height:1;opacity:.9}
+
+/* Orbit's ears */
+.orbEarL{transform:rotateZ(28deg);transition:transform .5s cubic-bezier(.23,1,.32,1)}.orbEarR{transform:rotateZ(-28deg);transition:transform .5s cubic-bezier(.23,1,.32,1)}
+.m-sad .orbEarL,.m-sleeping .orbEarL,.m-tired .orbEarL{transform:rotateZ(-55deg)}.m-sad .orbEarR,.m-sleeping .orbEarR,.m-tired .orbEarR{transform:rotateZ(55deg)}
+.m-party .orbEarL,.m-love .orbEarL{animation:earwig .3s ease-in-out infinite alternate}.m-party .orbEarR,.m-love .orbEarR{animation:earwig2 .3s ease-in-out infinite alternate}
+@keyframes earwig{from{transform:rotateZ(20deg)}to{transform:rotateZ(40deg)}}@keyframes earwig2{from{transform:rotateZ(-20deg)}to{transform:rotateZ(-40deg)}}
+.v-earL,.v-earR{transform-box:fill-box;transform-origin:50% 100%}
+.m-party .v-earL,.m-love .v-earL{animation:vear .3s ease-in-out infinite alternate}.m-party .v-earR,.m-love .v-earR{animation:vear .3s ease-in-out infinite alternate-reverse}
+@keyframes vear{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}

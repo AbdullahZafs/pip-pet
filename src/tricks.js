@@ -1,4 +1,4 @@
-/* Tricks: Billo's, Shehdi's and Gul's animations. Copied from Pip-Characters.html. */
+/* Tricks: Ginger's, Honey's and Petal's animations. */
 let busy=false,trickTok=0,RUN=[],PROPS=[],autoOn=true,curTrick=null;
 const T=o=>{o=o||{};return `translate3d(${(o.x||0)*U}px,${-(o.y||0)*U}px,${(o.z||0)*U}px) rotateY(${o.ry||0}deg) rotateX(${o.rx||0}deg) rotateZ(${o.rz||0}deg) scale3d(${o.s||1},${o.sy||o.s||1},${o.s||1})`};
 const chk=tk=>{if(tk!==trickTok)throw 'cancel'};

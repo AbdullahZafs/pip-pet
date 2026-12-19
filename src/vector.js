@@ -4,10 +4,9 @@
      soft     rounded 3D look (clay / plush): light from the top left
      flat     clean flat colours, no lines
      outline  a minimal line drawing
-     glass    see-through and frosted, like macOS Liquid Glass
    vectorPet(id, mood, style, hat) gives an <svg> string. */
-const VSTYLES=['soft','flat','outline','glass'];
-const VSTYLE_NAME={blocky:'Blocky',pixel:'Pixel',soft:'Soft',flat:'Flat',outline:'Outline',glass:'Glass'};
+const VSTYLES=['soft','flat','outline'];
+const VSTYLE_NAME={soft:'Soft',flat:'Flat',outline:'Outline',blocky:'Blocky',pixel:'Pixel'};
 const INK='#2b2230';
 
 function hexMix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
@@ -57,6 +56,20 @@ const VPETS={
     ['rect',{x:46,y:54,width:108,height:118,rx:22},'#7c8cf5'],
     ['rect',{x:60,y:68,width:80,height:90,rx:14},'#8e9cf8'],
     ...[[64,72],[136,72],[64,154],[136,154]].map(([x,y])=>['circle',{cx:x,cy:y,r:3},'#ffd23f'])]},
+  orbit:{face:{x:100,y:98,gap:24,s:1.3,m:22},hat:{x:100,y:58,w:66},parts:m=>{
+    const B='#7fd6b4',IN='#c8f2e2',D='#5fc29c',droop=m==='sad'||m==='sleeping'||m==='tired';
+    const ear=(sx)=>{const cx=100+sx*58,cy=droop?96:56,rot=droop?sx*-112:sx*38;
+      return [['ellipse',{cx,cy,rx:19,ry:42,transform:`rotate(${rot} ${cx} ${cy})`},B,{cls:sx<0?'v-earL':'v-earR'}],['ellipse',{cx,cy,rx:10,ry:30,transform:`rotate(${rot} ${cx} ${cy})`},IN]]};
+    const paws=m==='tired'?[['ellipse',{cx:70,cy:124,rx:13,ry:11},B],['ellipse',{cx:130,cy:124,rx:13,ry:11},B],['path',{d:'M64 118 L64 126 M70 117 L70 127 M76 118 L76 126 M124 118 L124 126 M130 117 L130 127 M136 118 L136 126'},'#2f7d63',{line:2,faint:1}]]:
+      [['ellipse',{cx:66,cy:150,rx:10,ry:14,transform:'rotate(20 66 150)'},B],['ellipse',{cx:134,cy:150,rx:10,ry:14,transform:'rotate(-20 134 150)'},B]];
+    return [
+      ['path',{d:'M100 54 L104 26'},D,{line:4}],['circle',{cx:104,cy:24,r:7},'#ffd23f',{cls:'v-blink'}],
+      ...ear(-1),...ear(1),
+      ['ellipse',{cx:84,cy:180,rx:14,ry:6},D],['ellipse',{cx:116,cy:180,rx:14,ry:6},D],
+      ['ellipse',{cx:100,cy:152,rx:38,ry:30},B],['ellipse',{cx:100,cy:158,rx:22,ry:18},IN],
+      ['ellipse',{cx:100,cy:98,rx:58,ry:48},B],
+      ...[[62,72,5],[140,70,6],[150,96,4],[54,100,4],[120,58,3.5]].map(([cx,cy,r])=>['circle',{cx,cy,r},D,{spot:1}]),
+      ...(m==='tired'?[]:paws),...(m==='tired'?paws:[])]}},
   shroom:{face:{x:100,y:138,gap:15,s:.9,m:15},hat:{x:100,y:36,w:70},parts:()=>[
     ['ellipse',{cx:82,cy:180,rx:12,ry:5},'#f3d9b8'],['ellipse',{cx:118,cy:180,rx:12,ry:5},'#f3d9b8'],
     ['rect',{x:62,y:100,width:76,height:80,rx:28},'#fff1dc'],
@@ -126,7 +139,7 @@ let vUid=0;
 function vectorPet(id,mood,style,hat){
   const D=VPETS[id]||VPETS.bee,uid='v'+(++vUid),defs=[],grads={};
   const def=D.cat?{face:{x:100,y:92,gap:22,s:1,m:22},hat:{x:100,y:52,w:72},parts:()=>catParts(D.cat)}:D;
-  let parts=def.parts();
+  let parts=def.parts(mood);
   if(hat&&HAT_INFO[hat])parts=parts.concat(vHat(hat,def.hat).map(p=>p.length===3?p.concat([{}]):p));
   const grad=c=>{if(grads[c])return grads[c];const gid=uid+'g'+Object.keys(grads).length;grads[c]=gid;
     defs.push(`<radialGradient id="${gid}" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="${hexMix(c,'#ffffff',.55)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${hexMix(c,'#000000',.18)}"/></radialGradient>`);return gid};
@@ -154,7 +167,7 @@ function vectorPet(id,mood,style,hat){
   const shadow=style==='outline'?`<ellipse cx="100" cy="184" rx="52" ry="5" fill="${INK}" opacity=".12"/>`:`<ellipse cx="100" cy="184" rx="56" ry="7" fill="#000" opacity="${style==='glass'?.08:.13}"/>`;
   const sheen=style==='glass'?`<ellipse cx="78" cy="78" rx="34" ry="14" transform="rotate(-24 78 78)" fill="#fff" opacity=".45"/>`:style==='soft'?'':'';
   const blurDef=style==='glass'?`<filter id="${uid}f"><feGaussianBlur stdDeviation=".3"/></filter>`:'';
-  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="vsvg v-${style}"><defs>${defs.join('')}${blurDef}</defs>${shadow}<g>${out}</g>${sheen}<g>${vFace(def.face,mood)}</g></svg>`;
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="vsvg v-${style}"><defs>${defs.join('')}${blurDef}</defs>${shadow}<g>${out}</g>${sheen}<g>${id==='orbit'?orbitFace(def.face,mood):def.faceFn?def.faceFn(def.face,mood):vFace(def.face,mood)}</g></svg>`;
 }
 const vecURL=(id,mood,style,hat)=>'data:image/svg+xml;utf8,'+encodeURIComponent(vectorPet(id,mood,style,hat).replace('<svg ','<svg width="200" height="200" '));
 function vecHatURL(id,style){const a={x:100,y:150,w:110},parts=vHat(id,a).map(p=>p.length===3?p.concat([{}]):p);
@@ -162,3 +175,117 @@ function vecHatURL(id,style){const a={x:100,y:150,w:110},parts=vHat(id,a).map(p=
     if(ex&&ex.line)return `<${tag} ${s} fill="none" stroke="${c}" stroke-width="${ex.line}" stroke-linecap="round"/>`;
     return style==='outline'?`<${tag} ${s} fill="${hexMix(c,'#ffffff',.78)}" stroke="${INK}" stroke-width="4"/>`:style==='glass'?`<${tag} ${s} fill="${c}" fill-opacity=".45" stroke="#fff" stroke-width="2"/>`:`<${tag} ${s} fill="${c}"/>`}).join('');
   return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg viewBox="0 20 200 160" width="200" height="160" xmlns="http://www.w3.org/2000/svg">${body}</svg>`)}
+
+/* Orbit's own faces: big glossy eyes.
+   happy: shiny and round. sad: looking up, eyes welling up, little pout.
+   tired = exhausted: red-rimmed eyes pulled down, gritted teeth (its paws pull the cheeks). */
+function orbitFace(f,m){
+  const {x,y,gap,s}=f,ex=[x-gap,x+gap],o=[],my=y+f.m;
+  const big=(cx,look)=>{o.push(`<ellipse cx="${cx}" cy="${y}" rx="${11*s}" ry="${13*s}" fill="#1d1a26"/>`);
+    o.push(`<ellipse cx="${cx-3*s}" cy="${y-(look?7:5)*s}" rx="${3.6*s}" ry="${3*s}" fill="#e7d8ff"/><circle cx="${cx+4*s}" cy="${y+4*s}" r="${1.5*s}" fill="#fff" opacity=".7"/>`)};
+  const blush=()=>ex.forEach((cx,i)=>o.push(`<ellipse cx="${cx+(i?1:-1)*12*s}" cy="${y+13*s}" rx="${7*s}" ry="${4*s}" fill="#ff8fbe" opacity=".5"/>`));
+  const nose=()=>o.push(`<ellipse cx="${x}" cy="${y+12*s}" rx="${6*s}" ry="${4.2*s}" fill="#2f5d4e"/>`);
+  if(m==='happy'||m==='love'||m==='thirsty'){o.push('<g class="v-eyes">');ex.forEach(cx=>big(cx));o.push('</g>');nose();blush();
+    o.push(`<path d="M${x-8*s} ${my} Q${x} ${my+8*s} ${x+8*s} ${my}" fill="none" stroke="#1d1a26" stroke-width="${3*s}" stroke-linecap="round"/>`);
+    if(m==='thirsty')o.push(`<path d="M${x+gap+20*s} ${y-20*s} q${5*s} ${7*s} 0 ${11*s} q${-5*s} ${-4*s} 0 ${-11*s}z" fill="#6ec6ff"/>`);return o.join('')}
+  if(m==='sad'){ex.forEach(cx=>{big(cx,true);o.push(`<path d="M${cx-10*s} ${y+6*s} Q${cx} ${y+14*s} ${cx+10*s} ${y+6*s}" fill="#9fd4ff" opacity=".85"/>`)});
+    o.push(`<path d="M${ex[0]+6*s} ${y+12*s} q${4*s} ${7*s} 0 ${11*s} q${-4*s} ${-4*s} 0 ${-11*s}z" fill="#8ccaff"/>`);nose();
+    o.push(`<path d="M${x-7*s} ${my+4*s} Q${x} ${my-1*s} ${x+7*s} ${my+4*s}" fill="none" stroke="#1d1a26" stroke-width="${2.8*s}" stroke-linecap="round"/>`);return o.join('')}
+  if(m==='tired'){ex.forEach((cx,i)=>{
+      o.push(`<ellipse cx="${cx}" cy="${y+3*s}" rx="${13*s}" ry="${14*s}" fill="#e2566e"/><ellipse cx="${cx}" cy="${y+2*s}" rx="${10*s}" ry="${11*s}" fill="#ff9fb2"/>`);
+      o.push(`<ellipse cx="${cx}" cy="${y+2*s}" rx="${8*s}" ry="${8.5*s}" fill="#1d1a26"/><circle cx="${cx-2*s}" cy="${y-1*s}" r="${2*s}" fill="#e7d8ff"/>`);
+      o.push(`<path d="M${cx-14*s} ${y-12*s} L${cx+14*s} ${y-12*s} L${cx+14*s} ${y-2*s} Q${cx} ${y+(i?-6:-4)*s} ${cx-14*s} ${y-2*s} Z" fill="#7fd6b4"/>`);
+      o.push(`<path d="M${cx-13*s} ${y-3*s} Q${cx} ${y-8*s} ${cx+13*s} ${y-3*s}" fill="none" stroke="#1d1a26" stroke-width="${2.6*s}" stroke-linecap="round"/>`)});
+    nose();
+    o.push(`<rect x="${x-13*s}" y="${my-3*s}" width="${26*s}" height="${11*s}" rx="${5*s}" fill="#5a1f2c"/>`);
+    o.push(`<path d="M${x-12*s} ${my-2*s} L${x-8*s} ${my+3*s} L${x-4*s} ${my-2*s} L${x} ${my+3*s} L${x+4*s} ${my-2*s} L${x+8*s} ${my+3*s} L${x+12*s} ${my-2*s} Z" fill="#fff4dc"/>`);
+    o.push(`<path d="M${x-12*s} ${my+7*s} L${x-7*s} ${my+3*s} L${x-2*s} ${my+7*s} L${x+3*s} ${my+3*s} L${x+8*s} ${my+7*s} L${x+12*s} ${my+5*s}" fill="#fff4dc"/>`);return o.join('')}
+  return vFace(f,m);
+}
+
+
+/* ---------- Coco the monkey (original). Moods from classic monkey memes:
+   happy = smug grin, thirsty = thinking (finger on chin), sad/doom = panic (hands on head),
+   angry = scheming (rubbing hands, evil grin), party = big brain ---------- */
+VPETS.monkey={face:{x:100,y:90,gap:15,s:1,m:24},hat:{x:100,y:46,w:66},faceFn:monkeyFace,parts:m=>{
+  const F='#8a6a4a',FD='#6f5236',SK='#efcfb2',P='#d9a98a';
+  const arm=(d)=>['path',{d},F,{line:13}],hand=(cx,cy)=>['circle',{cx,cy,r:9},P];
+  let arms;
+  if(m==='sad')arms=[arm('M70 148 Q44 110 64 62'),arm('M130 148 Q156 110 136 62'),hand(70,56),hand(130,56)];             // hands on head
+  else if(m==='thirsty')arms=[arm('M70 150 Q58 168 70 176'),arm('M130 148 Q146 136 118 130'),hand(112,128)];              // finger on chin
+  else if(m==='angry')arms=[arm('M72 148 Q80 140 92 142'),arm('M128 148 Q120 140 108 142'),hand(94,142),hand(106,140)];   // rubbing hands
+  else arms=[arm('M70 150 Q58 166 68 176'),arm('M130 150 Q142 166 132 176')];
+  return [
+    ['path',{d:'M132 168 Q176 164 172 132 Q168 112 152 118 Q144 124 154 130'},F,{line:8,cls:'v-tail'}],
+    ['ellipse',{cx:84,cy:180,rx:13,ry:6},FD],['ellipse',{cx:116,cy:180,rx:13,ry:6},FD],
+    ['ellipse',{cx:100,cy:158,rx:36,ry:26},F],['ellipse',{cx:100,cy:162,rx:22,ry:17},SK],
+    ['circle',{cx:46,cy:90,r:18},F],['circle',{cx:46,cy:90,r:10},P],['circle',{cx:154,cy:90,r:18},F],['circle',{cx:154,cy:90,r:10},P],
+    ['ellipse',{cx:100,cy:88,rx:54,ry:48},F],
+    ['circle',{cx:84,cy:84,r:22},SK],['circle',{cx:116,cy:84,r:22},SK],['ellipse',{cx:100,cy:110,rx:32,ry:24},SK],
+    ...(m==='party'?[['ellipse',{cx:100,cy:50,rx:28,ry:15},'#f3a6c4'],['path',{d:'M80 50 q5 -8 10 0 q5 -8 10 0 q5 -8 10 0 q5 -8 10 0 M84 56 q6 -5 12 0 q6 -5 12 0'},'#c45a86',{line:2.4}]]:[]),
+    ...arms]}};
+function monkeyFace(f,m){
+  const {x,y,gap,s}=f,ex=[x-gap,x+gap],o=[],my=y+f.m,K='#2b1d14',L=(d,w)=>o.push(`<path d="${d}" fill="none" stroke="${K}" stroke-width="${(w||3)*s}" stroke-linecap="round" stroke-linejoin="round"/>`);
+  const eye=(cx,dx,dy,r)=>o.push(`<circle cx="${cx}" cy="${y}" r="${(r||6)*s}" fill="#fff"/><circle cx="${cx+(dx||0)}" cy="${y+(dy||0)}" r="${3.6*s}" fill="${K}"/>`);
+  const nose=()=>{o.push(`<ellipse cx="${x-4}" cy="${y+12}" rx="2.2" ry="1.6" fill="${K}"/><ellipse cx="${x+4}" cy="${y+12}" rx="2.2" ry="1.6" fill="${K}"/>`)};
+  const teeth=(w,up)=>{o.push(`<path d="M${x-w} ${my-2} Q${x} ${my+(up?10:12)} ${x+w} ${my-2} Z" fill="#5a2418"/><path d="M${x-w+3} ${my} L${x+w-3} ${my} L${x+w-6} ${my+4} L${x-w+6} ${my+4} Z" fill="#fff8e6"/>`)};
+  switch(m){
+    case 'thirsty':ex.forEach(cx=>eye(cx,2,-3));L(`M${ex[0]-7} ${y-11} L${ex[0]+6} ${y-9}`,2.6);L(`M${ex[1]-6} ${y-12} L${ex[1]+7} ${y-14}`,2.6);nose();
+      o.push(`<ellipse cx="${x+3}" cy="${my+1}" rx="4" ry="3" fill="${K}"/>`);o.push(`<path d="M${x+gap+20} ${y-20} q5 7 0 11 q-5 -4 0 -11z" fill="#6ec6ff"/>`);break;
+    case 'sad':case 'shock':ex.forEach(cx=>eye(cx,0,0,7));ex.forEach((cx,i)=>L(`M${cx-6} ${y-13} Q${cx} ${y-17} ${cx+6} ${y-13}`,2.6));nose();
+      o.push(`<ellipse cx="${x}" cy="${my+3}" rx="7" ry="9" fill="#5a2418"/>`);break;
+    case 'angry':ex.forEach((cx,i)=>{o.push(`<circle cx="${cx}" cy="${y+1}" r="${5*s}" fill="#fff"/><circle cx="${cx+(i?-1.5:1.5)}" cy="${y+2}" r="${3*s}" fill="${K}"/>`);
+        L(i?`M${cx-8} ${y-5} L${cx+8} ${y-11}`:`M${cx-8} ${y-11} L${cx+8} ${y-5}`,3.4)});nose();
+      o.push(`<path d="M${x-20} ${my-6} Q${x} ${my+16} ${x+20} ${my-6} Q${x} ${my+2} ${x-20} ${my-6}Z" fill="#5a2418"/><path d="M${x-17} ${my-4} Q${x} ${my+5} ${x+17} ${my-4} L${x+15} ${my} Q${x} ${my+8} ${x-15} ${my}Z" fill="#fff8e6"/>`);
+      ex.forEach((cx,i)=>o.push(`<ellipse cx="${cx+(i?1:-1)*12}" cy="${y+12}" rx="6" ry="3.5" fill="#ff5a4a" opacity=".4"/>`));break;
+    case 'party':ex.forEach(cx=>{o.push(`<circle cx="${cx}" cy="${y}" r="${5.5*s}" fill="#fff"/><circle cx="${cx+3}" cy="${y}" r="${3.2*s}" fill="${K}"/>`);L(`M${cx-7} ${y-3} L${cx+7} ${y-3}`,2.6)});nose();
+      L(`M${x-6} ${my+2} Q${x+2} ${my+5} ${x+9} ${my-1}`,2.8);o.push(`<path d="M${x-30} ${y-48} l3 -7 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3z M${x+34} ${y-44} l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2z" fill="#ffcf2e"/>`);break;
+    case 'tired':ex.forEach(cx=>{o.push(`<circle cx="${cx}" cy="${y+2}" r="${4*s}" fill="${K}"/>`);L(`M${cx-7} ${y-1} L${cx+7} ${y-1}`,3)});nose();L(`M${x-5} ${my+2} L${x+5} ${my+2}`,2.6);break;
+    case 'sleeping':ex.forEach(cx=>L(`M${cx-6} ${y} Q${cx} ${y+5} ${cx+6} ${y}`,2.8));nose();o.push(`<ellipse cx="${x}" cy="${my+2}" rx="3" ry="2.4" fill="${K}"/>`);break;
+    case 'love':ex.forEach(cx=>o.push(`<path d="M${cx} ${y+6} C${cx-12} ${y-2} ${cx-6} ${y-11} ${cx} ${y-4} C${cx+6} ${y-11} ${cx+12} ${y-2} ${cx} ${y+6}Z" fill="#ff4f8b"/>`));nose();teeth(12,true);break;
+    default: // smug grin
+      ex.forEach(cx=>{o.push(`<circle cx="${cx}" cy="${y+1}" r="${5.5*s}" fill="#fff"/><circle cx="${cx+1}" cy="${y+2}" r="${3.4*s}" fill="${K}"/>`);L(`M${cx-7} ${y-2} Q${cx} ${y-5} ${cx+7} ${y-2}`,2.8)});nose();
+      o.push(`<path d="M${x-14} ${my-3} Q${x+2} ${my+12} ${x+16} ${my-6} Q${x+2} ${my+2} ${x-14} ${my-3}Z" fill="#5a2418"/><path d="M${x-11} ${my-2} Q${x+2} ${my+4} ${x+14} ${my-5} L${x+12} ${my-1} Q${x+2} ${my+6} ${x-9} ${my+1}Z" fill="#fff8e6"/>`);
+  }
+  return o.join('');
+}
+
+/* ---------- Ember the dragon (original): midnight blue, amber eyes, small horns ----------
+   happy = big gummy grin, love/party = derpy tongue out, angry = narrow eyes + teeth,
+   sad = huge round puppy eyes */
+VPETS.dragon={face:{x:100,y:92,gap:24,s:1.2,m:26},hat:{x:100,y:52,w:66},faceFn:dragonFace,parts:m=>{
+  const B='#34466b',BD='#273654',BL='#9fc0ec',H='#d9e2f0';
+  return [
+    ['path',{d:'M62 132 Q20 100 26 70 Q46 92 64 96 Z'},BD,{cls:'v-wingL'}],['path',{d:'M138 132 Q180 100 174 70 Q154 92 136 96 Z'},BD,{cls:'v-wingR'}],
+    ['path',{d:'M132 168 Q176 166 178 138'},B,{line:10,cls:'v-tail'}],['path',{d:'M170 136 L186 128 L180 146 Z'},BD],
+    ['ellipse',{cx:84,cy:180,rx:14,ry:6},BD],['ellipse',{cx:116,cy:180,rx:14,ry:6},BD],
+    ['ellipse',{cx:100,cy:154,rx:38,ry:30},B],['ellipse',{cx:100,cy:160,rx:22,ry:20},BL],
+    ['path',{d:'M66 56 Q58 36 70 26 Q72 42 80 50 Z'},H],['path',{d:'M134 56 Q142 36 130 26 Q128 42 120 50 Z'},H],
+    ['ellipse',{cx:100,cy:94,rx:58,ry:46},B],
+    ['circle',{cx:44,cy:100,r:9},B],['circle',{cx:156,cy:100,r:9},B],
+    ['path',{d:'M100 48 L104 58 L96 58 Z M92 44 L95 52 L89 52 Z M108 44 L111 52 L105 52 Z'},BD]]}};
+function dragonFace(f,m){
+  const {x,y,gap,s}=f,ex=[x-gap,x+gap],o=[],my=y+f.m,K='#141a2a',IR='#ffc24a',L=(d,w)=>o.push(`<path d="${d}" fill="none" stroke="${K}" stroke-width="${(w||3)*s}" stroke-linecap="round" stroke-linejoin="round"/>`);
+  const eye=(cx,pr,dx,dy)=>{o.push(`<ellipse cx="${cx}" cy="${y}" rx="${11*s}" ry="${12*s}" fill="${IR}"/><circle cx="${cx+(dx||0)}" cy="${y+(dy||0)}" r="${(pr||5)*s}" fill="${K}"/><circle cx="${cx-3*s+(dx||0)}" cy="${y-4*s}" r="${2*s}" fill="#fff"/>`)};
+  const nost=()=>o.push(`<ellipse cx="${x-6}" cy="${y+14}" rx="2" ry="1.4" fill="${K}"/><ellipse cx="${x+6}" cy="${y+14}" rx="2" ry="1.4" fill="${K}"/>`);
+  switch(m){
+    case 'love':case 'party':
+      o.push(`<ellipse cx="${ex[0]}" cy="${y}" rx="${11*s}" ry="${12*s}" fill="${IR}"/><circle cx="${ex[0]+4}" cy="${y+3}" r="${8*s}" fill="${K}"/>`);
+      o.push(`<ellipse cx="${ex[1]}" cy="${y}" rx="${11*s}" ry="${12*s}" fill="${IR}"/><circle cx="${ex[1]-5}" cy="${y-2}" r="${8*s}" fill="${K}"/>`);
+      ex.forEach(cx=>L(`M${cx-13} ${y-6} Q${cx} ${y-11} ${cx+13} ${y-6}`,2.6));nost();
+      L(`M${x-22} ${my-4} Q${x} ${my+4} ${x+22} ${my-4}`,3);o.push(`<path d="M${x-8} ${my-1} Q${x-8} ${my+12} ${x} ${my+12} Q${x+8} ${my+12} ${x+8} ${my-1}Z" fill="#ff8fa8"/><path d="M${x} ${my+1} L${x} ${my+9}" stroke="#e06a86" stroke-width="1.6"/>`);break;
+    case 'angry':ex.forEach((cx,i)=>{eye(cx,3.4,i?-3:3,1);o.push(`<path d="M${cx-14} ${y-14} L${cx+14} ${y-14} L${cx+14} ${y+(i?-6:2)} L${cx-14} ${y+(i?2:-6)} Z" fill="#34466b"/>`)});nost();
+      o.push(`<path d="M${x-26} ${my-6} Q${x} ${my+8} ${x+26} ${my-6} Q${x} ${my+2} ${x-26} ${my-6}Z" fill="#5a2030"/>`);
+      for(let i=-4;i<=4;i++)o.push(`<path d="M${x+i*5-2.2} ${my-2+Math.abs(i)*.2} l2.2 5 l2.2 -5 z" fill="#fff8e6"/>`);break;
+    case 'sad':ex.forEach(cx=>{o.push(`<ellipse cx="${cx}" cy="${y}" rx="${11*s}" ry="${12*s}" fill="${IR}"/><circle cx="${cx}" cy="${y+1}" r="${9.5*s}" fill="${K}"/><circle cx="${cx-4*s}" cy="${y-4*s}" r="${3*s}" fill="#fff"/><circle cx="${cx+3*s}" cy="${y+4*s}" r="${1.4*s}" fill="#fff"/>`)});nost();
+      L(`M${x-10} ${my+3} Q${x} ${my-3} ${x+10} ${my+3}`,2.6);break;
+    case 'tired':case 'sleeping':ex.forEach(cx=>{if(m==='tired'){eye(cx,4,0,3);o.push(`<path d="M${cx-14} ${y-14} L${cx+14} ${y-14} L${cx+14} ${y-1} Q${cx} ${y+2} ${cx-14} ${y-1} Z" fill="#34466b"/>`)}else L(`M${cx-9} ${y} Q${cx} ${y+6} ${cx+9} ${y}`,3)});nost();L(`M${x-8} ${my} L${x+8} ${my}`,2.6);break;
+    case 'thirsty':ex.forEach(cx=>eye(cx,5));nost();o.push(`<path d="M${x-14} ${my-3} Q${x} ${my+10} ${x+14} ${my-3}Z" fill="#5a2030"/><ellipse cx="${x+3}" cy="${my+7}" rx="5" ry="6" fill="#ff8fa8"/>`);
+      o.push(`<path d="M${x+gap+22} ${y-20} q5 7 0 11 q-5 -4 0 -11z" fill="#6ec6ff"/>`);break;
+    default: // big gummy grin
+      ex.forEach(cx=>eye(cx,5.5));nost();
+      o.push(`<path d="M${x-30} ${my-8} Q${x} ${my+18} ${x+30} ${my-8} Q${x} ${my+4} ${x-30} ${my-8}Z" fill="#5a2030"/><path d="M${x-14} ${my+2} Q${x} ${my+12} ${x+14} ${my+2} Q${x} ${my+6} ${x-14} ${my+2}Z" fill="#ff8fa8"/>`);
+      L(`M${x-30} ${my-8} Q${x} ${my+4} ${x+30} ${my-8}`,2.6);
+  }
+  return o.join('');
+}
