@@ -85,7 +85,7 @@ function render(){
   countTo($('starCount'),S.stars);countTo($('starCount2'),S.stars);
 
   // header
-  const hr=new Date().getHours();
+  const hr=!TAURI&&new URLSearchParams(location.search).get('hour')?+new URLSearchParams(location.search).get('hour'):new Date().getHours();
   $('hello').textContent=hr<5?'Still up?':hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
   $('dateLine').textContent=new Date().toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'});
 
@@ -102,14 +102,15 @@ function render(){
   const RINGS=[{k:'Water',v:t.water,g:st.water_goal,c:'var(--blue)',r:52},{k:'Eye breaks',v:t.eye_breaks,g:6,c:'var(--green)',r:38},{k:'Stretches',v:t.stretches,g:4,c:'var(--orange)',r:24}];
   const svg=$('rings');
   if(!svg.firstChild)svg.innerHTML=RINGS.map(x=>{const C2=2*Math.PI*x.r;return `<circle class="track" cx="60" cy="60" r="${x.r}" stroke="${x.c}" stroke-width="11"/><circle class="arc" cx="60" cy="60" r="${x.r}" stroke="${x.c}" stroke-width="11" stroke-dasharray="${C2}" stroke-dashoffset="${C2}"/>`}).join('');
-  requestAnimationFrame(()=>svg.querySelectorAll('.arc').forEach((a,i)=>{const x=RINGS[i],C2=2*Math.PI*x.r;a.style.strokeDashoffset=C2*(1-Math.min(1,x.v/x.g))}));
+  const fillRings=()=>svg.querySelectorAll('.arc').forEach((a,i)=>{const x=RINGS[i],C2=2*Math.PI*x.r;a.style.strokeDashoffset=C2*(1-Math.min(1,x.v/x.g))});
+  if(calm)fillRings();else requestAnimationFrame(fillRings);
   const leg=$('legend');
   if(!leg.firstChild)leg.innerHTML=RINGS.map(x=>`<li style="--c:${x.c}"><i></i><b><span class="v"></span><span> / ${x.g}</span></b><small>${x.k}</small></li>`).join('');
   leg.querySelectorAll('li').forEach((li,i)=>{countTo(li.querySelector('.v'),RINGS[i].v);li.querySelector('b span:last-child').textContent=' / '+RINGS[i].g});
 
   // metrics
   countTo($('sScreen'),t.screen_secs,v=>hm(v));countTo($('sDoom'),t.doom_secs,v=>hm(v));
-  const dm=t.doom_secs/60;$('doomBar').style.width=Math.min(100,dm/60*100)+'%';$('doomBar').parentNode.classList.toggle('over',dm>60);$('doomOf').textContent='· of 1 hour';
+  const dm=t.doom_secs/60;$('doomBar').style.width=Math.min(100,dm/60*100)+'%';$('doomBar').parentNode.classList.toggle('over',dm>60);$('doomOf').textContent='today';
   let streak=t.water>=st.water_goal?1:0;for(const d of (S.history||[]).slice().reverse()){if(d.water>=st.water_goal)streak++;else break}
   countTo($('streak'),streak,v=>Math.round(v)+(Math.round(v)===1?' day':' days'));
 
@@ -119,6 +120,7 @@ function render(){
 let tlKey='',tlSeen=0;
 function renderTimeline(){
   const st=S.settings,ev=S.today.events||[],now=new Date();
+  if(!TAURI&&new URLSearchParams(location.search).get('hour'))now.setHours(+new URLSearchParams(location.search).get('hour'),20);
   const key=ev.length+'|'+now.getHours()+':'+Math.floor(now.getMinutes()/5)+'|'+st.wake+'|'+st.bedtime;if(key===tlKey)return;tlKey=key;
   const seen=tlSeen;tlSeen=ev.length;
   const start=new Date(now);start.setHours(st.wake[0],0,0,0); // the day starts when you wake up

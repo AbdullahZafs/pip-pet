@@ -167,7 +167,7 @@ document.getElementById('bar').addEventListener('click',e=>{
 /* ---------- start ---------- */
 (async function start(){
   const s=await invoke('get_state');applyState(s,true);showState(true);
-  if(!TAURI){const q=new URLSearchParams(location.search);if(q.get('mood'))setTimeout(()=>{celebrating=true;setMood(q.get('mood'),true)},300);if(q.get('do')==='drink')setTimeout(()=>invoke('drank_water'),400);if(q.get('do')==='eye')setTimeout(startEyeBreak,400);return}
+  if(!TAURI){const q=new URLSearchParams(location.search);if(q.get('nobubble'))bubble.style.display='none';if(q.get('still'))state.settings.tricks=false;if(q.get('mood'))setTimeout(()=>{celebrating=true;setMood(q.get('mood'),true)},300);if(q.get('do')==='drink')setTimeout(()=>invoke('drank_water'),400);if(q.get('do')==='eye')setTimeout(startEyeBreak,400);return}
   const {listen}=TAURI.event;
   listen('pet-state',e=>applyState(e.payload));
   listen('celebrate',e=>celebrate(e.payload.kind,e.payload.state));

@@ -230,7 +230,7 @@ function monkeyFace(f,m){
   const nose=()=>{o.push(`<ellipse cx="${x-4}" cy="${y+12}" rx="2.2" ry="1.6" fill="${K}"/><ellipse cx="${x+4}" cy="${y+12}" rx="2.2" ry="1.6" fill="${K}"/>`)};
   const teeth=(w,up)=>{o.push(`<path d="M${x-w} ${my-2} Q${x} ${my+(up?10:12)} ${x+w} ${my-2} Z" fill="#5a2418"/><path d="M${x-w+3} ${my} L${x+w-3} ${my} L${x+w-6} ${my+4} L${x-w+6} ${my+4} Z" fill="#fff8e6"/>`)};
   switch(m){
-    case 'thirsty':ex.forEach(cx=>eye(cx,2,-3));L(`M${ex[0]-7} ${y-11} L${ex[0]+6} ${y-9}`,2.6);L(`M${ex[1]-6} ${y-12} L${ex[1]+7} ${y-14}`,2.6);nose();
+    case 'thirsty':ex.forEach(cx=>eye(cx,2,-3));L(`M${ex[0]-7} ${y-10} L${ex[0]+7} ${y-10}`,2.6);L(`M${ex[1]-7} ${y-12} Q${ex[1]} ${y-19} ${ex[1]+7} ${y-13}`,2.6);nose();
       o.push(`<ellipse cx="${x+3}" cy="${my+1}" rx="4" ry="3" fill="${K}"/>`);o.push(`<path d="M${x+gap+20} ${y-20} q5 7 0 11 q-5 -4 0 -11z" fill="#6ec6ff"/>`);break;
     case 'sad':case 'shock':ex.forEach(cx=>eye(cx,0,0,7));ex.forEach((cx,i)=>L(`M${cx-6} ${y-13} Q${cx} ${y-17} ${cx+6} ${y-13}`,2.6));nose();
       o.push(`<ellipse cx="${x}" cy="${my+3}" rx="7" ry="9" fill="#5a2418"/>`);break;
@@ -253,7 +253,7 @@ function monkeyFace(f,m){
 /* ---------- Ember the dragon (original): midnight blue, amber eyes, small horns ----------
    happy = big gummy grin, love/party = derpy tongue out, angry = narrow eyes + teeth,
    sad = huge round puppy eyes */
-VPETS.dragon={face:{x:100,y:92,gap:24,s:1.2,m:26},hat:{x:100,y:52,w:66},faceFn:dragonFace,parts:m=>{
+VPETS.dragon={face:{x:100,y:92,gap:24,s:1.2,m:26},hat:{x:100,y:54,w:52},faceFn:dragonFace,parts:m=>{
   const B='#34466b',BD='#273654',BL='#9fc0ec',H='#d9e2f0';
   return [
     ['path',{d:'M62 132 Q20 100 26 70 Q46 92 64 96 Z'},BD,{cls:'v-wingL'}],['path',{d:'M138 132 Q180 100 174 70 Q154 92 136 96 Z'},BD,{cls:'v-wingR'}],

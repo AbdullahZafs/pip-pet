@@ -1,111 +1,91 @@
-# Pip: a screen-time pet 🐝
+<p align="center">
+  <img src="docs/banner.png" alt="Pip: a tiny desktop pet that keeps you healthy" width="100%">
+</p>
 
-A small pet that lives in the corner of your screen. It reminds you to drink water, rest your eyes and go to bed, and it gets sad, then angry, when you doomscroll. Every good habit makes it dance.
+<p align="center">
+  <a href="https://github.com/AbdullahZafs/pip-pet/releases/latest/download/Pip-Windows-setup.exe"><img src="https://img.shields.io/badge/Download_for_Windows-0A84FF?style=for-the-badge&logo=windows11&logoColor=white" alt="Download for Windows" height="38"></a>
+  &nbsp;
+  <a href="https://github.com/AbdullahZafs/pip-pet/releases/latest/download/Pip-Mac.dmg"><img src="https://img.shields.io/badge/Download_for_Mac-1D1D1F?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac" height="38"></a>
+</p>
 
-Pip is free and open source. It runs on **macOS** and **Windows** (Linux builds from source), keeps everything on your own computer, and has no account, no ads and no tracking.
+<p align="center">
+  <a href="https://github.com/AbdullahZafs/pip-pet/releases/latest"><img src="https://img.shields.io/github/v/release/AbdullahZafs/pip-pet?style=flat-square&label=version&color=34c759" alt="Latest version"></a>
+  <img src="https://img.shields.io/badge/size-2_MB-8e8e93?style=flat-square" alt="2 MB">
+  <img src="https://img.shields.io/badge/license-MIT-8e8e93?style=flat-square" alt="MIT license">
+</p>
 
-![Pets in the Soft, Flat and Outline styles](docs/styles.png)
+<br>
 
-## Download
+<img src="docs/story.png" alt="Happy while you work, sad when you open Reels, angry after 10 minutes, a big-brain moment when you close it" width="100%">
 
-Get the latest installer from **[Releases](../../releases/latest)**:
+## What it does
 
-| Computer | File |
-|---|---|
-| Windows 10 / 11 | `Pip-…-Windows-setup.exe` |
-| Mac (Apple silicon) | `Pip-…-Mac.dmg` |
+- **💧 Water.** Every hour Pip gets thirsty. Log a glass (or press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>W</kbd> anywhere) and it dances.
+- **👀 Eyes.** After 20 minutes of screen time its eyes get tired. Look away for 20 seconds and it notices by itself (the 20-20-20 rule).
+- **📵 Doomscrolling.** Sad the moment Instagram, TikTok, Reels, Shorts, X or Reddit is open. Angry after 10 minutes. Close it and it calms down and gives you a star.
+- **🌙 Sleep.** After your bedtime it yawns and asks you to go to bed.
+- **⭐ Stars and hats.** Every good habit earns a star. Spend them on eight hats.
 
-The installers aren't signed yet, so the first launch needs one extra step:
-- **Windows:** if SmartScreen appears, click **More info → Run anyway**.
-- **Mac:** right-click Pip in Applications and choose **Open**.
+Every reminder time, the water goal, bedtime and the list of doomscroll apps can be changed.
 
-## What Pip does
+<br>
 
-| When… | Pip… |
-|---|---|
-| you haven't had water for an hour | gets thirsty. Log a glass with 💧 or <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>W</kbd> and it dances |
-| you've looked at the screen for 20 minutes | gets tired eyes. Look away for 20 seconds (it notices by itself) or click it for a guided eye break |
-| you open Instagram, TikTok, Reels, Shorts, X, Reddit… | gets **sad** straight away |
-| you keep scrolling for **10 minutes** | gets **angry** (stomps, red cheeks, Ginger knocks your phone off the table) |
-| you close the app | calms down, cheers and gives you a ⭐ |
-| it's past your bedtime | yawns and tells you to sleep. Much later, it gets sad about it |
-| you're away for 5 minutes | naps until you're back |
+<img src="docs/pets.png" alt="Twelve pets: Honey, Petal, Pip, Cuppa, Misty, Ginger, Frost, Chippy, Button, Orbit, Coco and Ember" width="100%">
 
-![Sad and angry moods](docs/moods.png)
-
-Every good habit earns a ⭐. Spend stars on 8 hats in the Hat Shop.
-
-## Pets and styles
-
-**12 pets:** Honey the bee, Petal the flower, Pip the marshmallow, Cuppa the tea cup, Misty and Ginger the cats, Frost the penguin, Chippy the computer chip, Button the mushroom, and three with extra-expressive faces:
-- **Orbit the space critter:** big ears that droop when you scroll, red exhausted eyes after too much screen time.
-- **Coco the cheeky monkey:** smug grin, thinks hard about water, panics at reels, plots revenge when angry, big-brain moment after a break.
-- **Ember the little dragon:** big gummy grin, derpy tongue-out, puppy eyes when you scroll, side-eye when it's angry.
-
-**5 styles:** Soft, Flat, Outline, Blocky 3D (made of little cubes) and Pixel. Blocky pets can stand on grass, snow, sand or stone blocks. There are three sizes.
-
-![Orbit, Coco and Ember: happy, sad, exhausted, thinking, big brain, angry](docs/new-pets.png)
-
-![Blocky pets with hats and grounds](docs/blocky.png)
+<img src="docs/styles.png" alt="Five styles: Soft, Flat, Outline, Blocky 3D and Pixel" width="100%">
 
 ## Pip's room
 
-Open it from the 🏠 button or the menu-bar / tray icon. It shows today's status, activity rings, a timeline of your good habits, a 7-day chart, pets and styles, the Hat Shop, and every setting: reminder times, water goal, bedtime, the doomscroll list and the angry limit.
+Today at a glance, a timeline of your good habits, a weekly chart, pets and styles, the hat shop and all settings, in a native macOS-style window.
 
-![Pip's room](docs/room-today.png)
+<img src="docs/room.png" alt="Pip's room: today's status, activity rings and a timeline" width="100%">
 
-## Using it
+## Install
 
-- **Drag** the pet anywhere. It remembers the spot.
-- **Click** it to give it a pat. When its eyes are tired, a click starts a 20-second eye break.
-- **Hover** over it for the buttons. **Right-click** it, or use the menu-bar / tray icon, for the menu.
-- **Snooze** reminders for meetings or exams from the menu.
+**Windows 10 / 11:** run `Pip-Windows-setup.exe`. Pip isn't signed yet, so if SmartScreen appears, click **More info → Run anyway**.
 
-**Mac note:** the first time Safari or Chrome is open, Pip asks to "control" the browser. That only lets it read the address of the open tab, to spot reels. If you say no, Pip only sees app names.
+**Mac (Apple silicon):** open `Pip-Mac.dmg` and drag Pip to Applications. The first time, right-click Pip and choose **Open**.
 
-**Privacy:** everything stays in one small file (`pip.json`) on your computer:
-Mac `~/Library/Application Support/com.abdullahzafar.pip`, Windows `%APPDATA%\com.abdullahzafar.pip`, Linux `~/.local/share/com.abdullahzafar.pip`.
+Pip then lives in the corner of your screen and in the menu bar / system tray. **Drag** it anywhere, **click** it for a pat, **hover** over it for buttons, **right-click** it for the menu.
 
----
+On a Mac, Pip asks once to "control" Safari or Chrome. That only lets it read the address of the open tab so it can spot reels. Without it, Pip only sees app names.
 
-## For developers
+## Private by design
 
-Pip is a [Tauri 2](https://tauri.app) app. The core is **Rust**, and the pets are drawn with HTML, CSS and SVG in the system's own web view, so the installers are about 2 MB.
+No account, no internet connection, no tracking. Your settings and numbers stay in one small file on your computer.
 
-| Part | File |
+<details>
+<summary><b>For developers</b></summary>
+
+<br>
+
+Pip is a [Tauri 2](https://tauri.app) app: a **Rust** core with the pets drawn in HTML, CSS and SVG by the system's own web view, which keeps the installers around 2 MB.
+
+| Part | Where |
 |---|---|
-| The brain: moods, timers, doomscroll rules, stars, hats, saving | `src-tauri/src/brain.rs` |
+| Moods, timers, doomscroll rules, stars, hats, saving | `src-tauri/src/brain.rs` |
 | Which app or website is in front | `src-tauri/src/activity.rs` |
 | Windows, tray menu, shortcut, start at login | `src-tauri/src/main.rs` |
-| Blocky pets, faces, moods | `src/characters.js`, `src/extras.js` |
-| Soft / Flat / Outline pets | `src/vector.js` |
-| Tricks and dances | `src/tricks.js` |
-| Pet window | `src/index.html`, `src/app.js`, `src/stage.js`, `src/pet.css`, `src/pets.css` |
-| Pip's room | `src/room.html`, `src/room.js`, `src/room.css` |
-| Line icons | `src/icons.js` |
+| Blocky + pixel pets | `src/characters.js`, `src/extras.js` |
+| Soft, Flat and Outline pets | `src/vector.js` |
+| Pet window / Pip's room | `src/index.html`, `src/app.js` / `src/room.html`, `src/room.js` |
 
 ```sh
 npm install
-npm run dev                   # run Pip, reloads on changes
+npm run dev                   # run Pip with live reload
 npm run build                 # installer for this computer
 cd src-tauri && cargo test    # the brain's rules
+./tools/press.sh              # re-render the README images
 ```
 
-**Working on the art without building:** open `src/index.html` in a browser. It fakes the brain, so you can add `?pet=billo&style=soft&reason=angry&hat=crown` (`reason` = happy, thirsty, tired, bedtime, late, doom, angry, away) or `&do=drink`. `src/room.html` also opens with made-up numbers.
+Open `src/index.html` in a browser to work on the art without building. Try `?pet=monkey&style=soft&reason=angry`.
 
 **Windows installer from a Mac:** `brew install llvm lld nsis`, `cargo install cargo-xwin`, `rustup target add x86_64-pc-windows-msvc`, then
+`PATH="/opt/homebrew/opt/llvm/bin:/opt/homebrew/opt/lld/bin:$PATH" npx tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc`.
+The `build` workflow in Actions builds Mac, Windows and Linux at once.
 
-```sh
-PATH="/opt/homebrew/opt/llvm/bin:/opt/homebrew/opt/lld/bin:$PATH" \
-  npx tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc
-```
+</details>
 
-Build the Mac app *without* those LLVM folders on `PATH`.
+## License
 
-**All platforms at once:** run the `build` workflow from the Actions tab. It builds the Mac, Windows and Linux installers into a draft release.
-
-## Credits
-
-Made by **Abdullah Zafar**. All characters are original designs: the blocky style is inspired by voxel games, but none of the characters come from a game, film or show.
-
-MIT license. See [LICENSE](LICENSE).
+MIT. Made by **Abdullah Zafar**. All characters are original.
