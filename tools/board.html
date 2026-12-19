@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pip boards</title>
+<!-- README artwork, mood-board style. ?view=board | chips | studio | win | mac
+     Rendered at 2x by tools/press.sh. Pets are drawn live from src/. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..800,100;1,9..144,300..800,100&family=Hanken+Grotesk:wght@400;500;600;700&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../src/pets.css">
+<style>
+  :root{
+    --paper:#f3eee5;--card:#fffdf8;--ink:#1f2a44;--text:#2b2620;--soft:#6f675c;
+    --butter:#f4d873;--sage:#c3d8c4;--clay:#e9b195;--lilac:#d3cbef;--blush:#f2c9cf;--sky:#c7dcef;
+    --serif:"Fraunces",Georgia,serif;--sans:"Hanken Grotesk",Helvetica,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--paper);font-family:var(--sans);color:var(--text);-webkit-font-smoothing:antialiased}
+  .v{display:none}.v.on{display:block}
+  svg.vsvg{display:block;overflow:visible}
+  .serif{font-family:var(--serif);font-variation-settings:"SOFT" 100}
+
+  /* ---------- board: masonry of different objects ---------- */
+  #board{width:1280px;padding:28px}
+  .cols{display:flex;gap:18px;align-items:flex-start}
+  .col{flex:1;display:flex;flex-direction:column;gap:18px}
+  .t{border-radius:22px;overflow:hidden;position:relative}
+
+  .title{background:var(--card);height:560px;padding:40px 36px;display:flex;flex-direction:column}
+  .title h1{font-family:var(--serif);font-weight:600;font-size:190px;line-height:.8;letter-spacing:-6px;color:var(--ink);font-variation-settings:"SOFT" 100,"opsz" 144}
+  .title h1 i{font-style:italic;font-weight:400}
+  .title p{font-family:var(--serif);font-size:36px;line-height:1.1;letter-spacing:-.6px;color:var(--ink);margin-top:58px;font-weight:400}
+  .title .by{margin-top:auto;font-size:17px;line-height:1.5;color:var(--soft)}
+  .title .mini{position:absolute;right:22px;bottom:96px;width:132px}
+
+  .angry{background:var(--ink);height:400px;padding:30px 32px;color:#f3eee5}
+  .angry h3{font-family:var(--serif);font-weight:500;font-size:44px;line-height:1;letter-spacing:-1px}
+  .angry p{font-size:18px;color:#b9c2d6;margin-top:10px}
+  .angry .pet{position:absolute;right:-34px;bottom:-14px;width:228px}
+  .angry .clock{position:absolute;left:32px;bottom:28px;font-family:var(--serif);font-size:74px;font-weight:300;letter-spacing:-3px;color:#f3eee5;font-variant-numeric:tabular-nums;font-variation-settings:"opsz" 144}
+
+  .water{background:var(--butter);height:500px;padding:32px}
+  .water h3{font-family:var(--serif);font-weight:600;font-size:66px;line-height:.95;letter-spacing:-2px;color:#3b2f0e}
+  .water p{font-size:18px;line-height:1.4;color:#5b4a17;margin-top:12px;max-width:290px}
+  .water .pet{position:absolute;left:50%;bottom:6px;width:300px;transform:translateX(-50%)}
+
+  .day{background:var(--card);height:296px;padding:28px 30px}
+  .day h4{font-family:var(--serif);font-style:italic;font-weight:400;font-size:34px;letter-spacing:-.5px;color:var(--ink);margin-bottom:12px}
+  .day ol{list-style:none;padding:0}
+  .day li{display:flex;gap:14px;font-size:17px;padding:6px 0;border-bottom:1px solid #ece5d8}
+  .day li:last-child{border:0}
+  .day li b{width:52px;flex:none;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .day .stars{position:absolute;right:28px;top:30px;font-family:var(--serif);font-size:20px;color:#a4741a}
+
+  .shop{background:var(--clay);height:166px;padding:22px 26px;display:flex;align-items:center;gap:6px}
+  .shop .hat{flex:1;text-align:center}
+  .shop .hat img{height:62px;display:block;margin:0 auto 8px}
+  .shop .hat span{font-family:var(--serif);font-size:17px;color:#5a2c18;white-space:nowrap}
+
+  .quote{background:var(--lilac);height:372px;padding:30px}
+  .quote q{display:block;font-family:var(--serif);font-style:italic;font-size:46px;line-height:1.02;letter-spacing:-1px;color:#2e2557;quotes:"\201C" "\201D"}
+  .quote small{display:block;font-size:16px;color:#5a4f86;margin-top:10px}
+  .quote .pet{position:absolute;right:10px;bottom:-4px;width:230px}
+
+  .orbit{background:var(--sage);height:440px;padding:28px 22px 0}
+  .orbit h3{font-family:var(--serif);font-weight:500;font-size:36px;line-height:1.02;letter-spacing:-.8px;color:#1f3b2a}
+  .orbit .pair{display:flex;margin-top:34px}
+  .orbit .pair div{flex:1;text-align:center}
+  .orbit .pair .pet{width:196px;margin:0 auto}
+  .orbit .pair span{display:block;font-size:16px;color:#2f5a40;margin-top:2px}
+
+  .private{background:var(--blush);height:120px;padding:26px 28px;display:flex;flex-direction:column;justify-content:center}
+  .private b{font-family:var(--serif);font-weight:500;font-size:30px;letter-spacing:-.5px;color:#5c1f2b;line-height:1.05}
+  .private span{font-size:16px;color:#7d3a46;margin-top:6px}
+
+  /* ---------- chips: the twelve, like a swatch book ---------- */
+  #chips{width:1280px;padding:28px 28px 32px}
+  #chips h2{font-family:var(--serif);font-weight:500;font-size:54px;letter-spacing:-1.6px;color:var(--ink);margin:6px 6px 22px}
+  #chips h2 i{font-weight:400}
+  .swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+  .chip{background:var(--card);border-radius:14px;overflow:hidden}
+  .chip .c{height:176px;display:grid;place-items:end center;padding-bottom:8px}
+  .chip .c .pet{width:150px}
+  .chip .n{padding:12px 14px 14px}
+  .chip .n b{display:block;font-family:var(--serif);font-weight:600;font-size:24px;letter-spacing:-.4px;color:var(--ink)}
+  .chip .n span{font-size:14px;color:var(--soft)}
+  .chip .n em{float:right;font-style:normal;font-size:13px;color:#a69c8d;font-variant-numeric:tabular-nums;margin-top:8px}
+
+  /* ---------- studio: the room + styles ---------- */
+  #studio{width:1280px;padding:28px}
+  .studio{display:grid;grid-template-columns:1fr 300px;gap:18px}
+  .shot{background:var(--sky);border-radius:22px;padding:40px 40px 0;overflow:hidden;height:620px}
+  .shot h3{font-family:var(--serif);font-weight:500;font-size:40px;letter-spacing:-1px;color:#1d3550;margin-bottom:6px}
+  .shot p{font-size:17px;color:#3a5675;margin-bottom:26px}
+  .shot img{width:100%;border-radius:14px 14px 0 0;box-shadow:0 30px 60px -20px rgba(29,53,80,.35)}
+  .styles{display:flex;flex-direction:column;gap:12px}
+  .style{background:var(--card);border-radius:16px;height:113px;display:flex;align-items:center;gap:14px;padding:0 18px}
+  .style .art{width:84px;height:92px;display:grid;place-items:end center;flex:none}
+  .style .art img{width:72px;image-rendering:pixelated}
+  .style .art{position:relative;overflow:hidden}
+  .style .art iframe{position:absolute;left:50%;bottom:-8px;border:0;width:200px;height:230px;transform:translateX(-50%) scale(.5);transform-origin:center bottom}
+  .style b{display:block;font-family:var(--serif);font-weight:600;font-size:24px;color:var(--ink);letter-spacing:-.3px}
+  .style span{font-size:14px;color:var(--soft)}
+
+  /* ---------- buttons ---------- */
+  body.b{background:transparent}
+  .btn{display:none;padding:10px}
+  .btn.on{display:inline-block}
+  .btn a{display:inline-flex;align-items:center;gap:12px;height:64px;padding:0 30px 0 24px;border-radius:999px;font-family:var(--sans);font-weight:600;font-size:21px;text-decoration:none}
+  .btn svg{width:24px;height:24px}
+  #win a{background:var(--ink);color:#f3eee5}
+  #mac a{background:var(--butter);color:#3b2f0e}
+</style>
+</head>
+<body>
+
+<section class="v" id="board">
+  <div class="cols">
+    <div class="col">
+      <div class="t title">
+        <h1>P<i>i</i>p</h1>
+        <p>A desktop pet<br>with opinions<br>about your<br>screen time.</p>
+        <div class="mini" data-pet="orbit" data-m="love"></div>
+        <div class="by">For macOS and Windows.<br>Free and open source, made by Abdullah Zafar.</div>
+      </div>
+      <div class="t angry">
+        <h3>Ten minutes<br>of Reels.</h3>
+        <p>Ember is not impressed.</p>
+        <div class="clock">10:00</div>
+        <div class="pet" data-pet="dragon" data-m="angry"></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="t water">
+        <h3>Drink<br>water.</h3>
+        <p>Every hour Honey gets thirsty. One glass and it dances.</p>
+        <div class="pet" data-pet="bee" data-m="thirsty"></div>
+      </div>
+      <div class="t day">
+        <h4>Tuesday</h4><span class="stars">5 stars</span>
+        <ol>
+          <li><b>9:12</b>Glass of water</li>
+          <li><b>10:40</b>Looked away for 20 seconds</li>
+          <li><b>13:05</b>Stretched</li>
+          <li><b>15:20</b>Closed TikTok</li>
+          <li><b>23:02</b>Went to bed</li>
+        </ol>
+      </div>
+      <div class="t shop">
+        <div class="hat"><img data-hat="party"><span>3 stars</span></div>
+        <div class="hat"><img data-hat="beanie"><span>5 stars</span></div>
+        <div class="hat"><img data-hat="crown"><span>15 stars</span></div>
+        <div class="hat"><img data-hat="wizard"><span>20 stars</span></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="t quote">
+        <q>That break? Genius.</q>
+        <small>Coco, after you looked away from the screen</small>
+        <div class="pet" data-pet="monkey" data-m="party"></div>
+      </div>
+      <div class="t orbit">
+        <h3>It notices when<br>you open Reels.</h3>
+        <div class="pair">
+          <div><div class="pet" data-pet="orbit" data-m="sad"></div><span>Reels open</span></div>
+          <div><div class="pet" data-pet="orbit" data-m="happy"></div><span>Reels closed</span></div>
+        </div>
+      </div>
+      <div class="t private"><b>Nothing leaves your computer.</b><span>No account needed, ever.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="v" id="chips">
+  <h2>Pick one of <i>twelve</i></h2>
+  <div class="swatches" id="sw"></div>
+</section>
+
+<section class="v" id="studio">
+  <div class="studio">
+    <div class="shot">
+      <h3>Pip's room</h3>
+      <p>Your day at a glance, the hat shop and every setting.</p>
+      <img src="../docs/room.png" alt="">
+    </div>
+    <div class="styles">
+      <div class="style"><div class="art" data-pet="bee" data-style="soft"></div><div><b>Soft</b><span>Rounded, like a toy</span></div></div>
+      <div class="style"><div class="art" data-pet="bee" data-style="flat"></div><div><b>Flat</b><span>Clean colour</span></div></div>
+      <div class="style"><div class="art" data-pet="bee" data-style="outline"></div><div><b>Outline</b><span>A simple drawing</span></div></div>
+      <div class="style"><div class="art"><iframe src="../src/index.html?pet=bee&style=blocky&ground=grass&nobubble=1&still=1"></iframe></div><div><b>Blocky</b><span>Made of little cubes</span></div></div>
+      <div class="style"><div class="art" data-pixel="bee"></div><div><b>Pixel</b><span>Old-school sprite</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="btn" id="win"><a><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5l7.5-1v7H3zM11.5 4.3L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>Download for Windows</a></section>
+<section class="btn" id="mac"><a><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.9-.9-3.1-.8c-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.4-.9-2.4-3.7zM14.2 5.6c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.2z"/></svg>Download for Mac</a></section>
+
+<script src="../src/icons.js"></script>
+<script src="../src/characters.js"></script>
+<script src="../src/extras.js"></script>
+<script src="../src/vector.js"></script>
+<script>
+  const view=new URLSearchParams(location.search).get('view')||'board';
+  document.getElementById(view).classList.add('on');if(view==='win'||view==='mac')document.body.classList.add('b');
+  const TINT={bee:'#f4d873',flower:'#f2c9cf',pip:'#f6dde6',cup:'#e9e4da',mano:'#d9d6e4',billo:'#f3c79a',penguin:'#c7dcef',chip:'#cfd3f6',shroom:'#efb7ad',orbit:'#c3d8c4',monkey:'#e3cdb3',dragon:'#b8c4dc'};
+  document.getElementById('sw').innerHTML=ORDER.map((id,i)=>`<div class="chip"><div class="c" style="background:${TINT[id]}"><div class="pet" data-pet="${id}"></div></div><div class="n"><em>${101+i}</em><b>${C[id].name}</b><span>${C[id].kind.replace(/^the /,'')}</span></div></div>`).join('');
+  document.querySelectorAll('[data-pet]').forEach(el=>{el.innerHTML=vectorPet(el.dataset.pet,el.dataset.m||'happy',el.dataset.style||'soft',null)});
+  document.querySelectorAll('[data-hat]').forEach(el=>{el.src=vecHatURL(el.dataset.hat,'soft')});
+  document.querySelectorAll('[data-pixel]').forEach(el=>{const c=sprite(el.dataset.pixel,'happy'),s=mk(c.width*6,c.height*6),x=s.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(c,0,0,s.width,s.height);el.innerHTML=`<img src="${s.toDataURL()}" alt="">`});
+</script>
+</body>
+</html>

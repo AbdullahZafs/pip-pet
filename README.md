@@ -1,91 +1,78 @@
-<p align="center">
-  <img src="docs/banner.png" alt="Pip: a tiny desktop pet that keeps you healthy" width="100%">
-</p>
+<img src="docs/board.png" alt="Pip, a desktop pet with opinions about your screen time: Honey asks for water, Coco calls your break genius, Orbit notices when you open Reels, and Ember is not impressed by ten minutes of scrolling" width="100%">
 
 <p align="center">
-  <a href="https://github.com/AbdullahZafs/pip-pet/releases/latest/download/Pip-Windows-setup.exe"><img src="https://img.shields.io/badge/Download_for_Windows-0A84FF?style=for-the-badge&logo=windows11&logoColor=white" alt="Download for Windows" height="38"></a>
-  &nbsp;
-  <a href="https://github.com/AbdullahZafs/pip-pet/releases/latest/download/Pip-Mac.dmg"><img src="https://img.shields.io/badge/Download_for_Mac-1D1D1F?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac" height="38"></a>
+  <a href="https://github.com/AbdullahZafs/pip-pet/releases/latest/download/Pip-Windows-setup.exe"><img src="docs/btn-win.png" height="54" alt="Download for Windows"></a>
+  &nbsp;&nbsp;
+  <a href="https://github.com/AbdullahZafs/pip-pet/releases/latest/download/Pip-Mac.dmg"><img src="docs/btn-mac.png" height="54" alt="Download for Mac"></a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/AbdullahZafs/pip-pet/releases/latest"><img src="https://img.shields.io/github/v/release/AbdullahZafs/pip-pet?style=flat-square&label=version&color=34c759" alt="Latest version"></a>
-  <img src="https://img.shields.io/badge/size-2_MB-8e8e93?style=flat-square" alt="2 MB">
-  <img src="https://img.shields.io/badge/license-MIT-8e8e93?style=flat-square" alt="MIT license">
-</p>
+<p align="center"><sub>About 2 MB. Free and open source. Windows 10 and 11, Macs with Apple silicon.</sub></p>
 
 <br>
 
-<img src="docs/story.png" alt="Happy while you work, sad when you open Reels, angry after 10 minutes, a big-brain moment when you close it" width="100%">
+Pip sits in the corner of your screen and keeps an eye on you. It gets thirsty when you haven't had water for a while, tired when you've stared at the screen for too long, and sleepy once it's past your bedtime.
 
-## What it does
-
-- **💧 Water.** Every hour Pip gets thirsty. Log a glass (or press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>W</kbd> anywhere) and it dances.
-- **👀 Eyes.** After 20 minutes of screen time its eyes get tired. Look away for 20 seconds and it notices by itself (the 20-20-20 rule).
-- **📵 Doomscrolling.** Sad the moment Instagram, TikTok, Reels, Shorts, X or Reddit is open. Angry after 10 minutes. Close it and it calms down and gives you a star.
-- **🌙 Sleep.** After your bedtime it yawns and asks you to go to bed.
-- **⭐ Stars and hats.** Every good habit earns a star. Spend them on eight hats.
-
-Every reminder time, the water goal, bedtime and the list of doomscroll apps can be changed.
+Open Instagram or TikTok and it looks sad straight away. Keep scrolling for ten minutes and it gets properly angry. Close the app and it cheers, and you earn a star to spend on hats.
 
 <br>
 
-<img src="docs/pets.png" alt="Twelve pets: Honey, Petal, Pip, Cuppa, Misty, Ginger, Frost, Chippy, Button, Orbit, Coco and Ember" width="100%">
+<img src="docs/chips.png" alt="Twelve pets: Honey the honeybee, Petal the flower, Pip the marshmallow cube, Cuppa the tea cup, Misty the grey cat, Ginger the orange tabby, Frost the penguin, Chippy the computer chip, Button the mushroom, Orbit the space critter, Coco the cheeky monkey and Ember the little dragon" width="100%">
 
-<img src="docs/styles.png" alt="Five styles: Soft, Flat, Outline, Blocky 3D and Pixel" width="100%">
+Every pet has its own voice. Honey buzzes about nectar, Cuppa worries that your tea is going cold, Ginger threatens to knock your phone off the table, and Coco is always plotting something.
 
-## Pip's room
+<br>
 
-Today at a glance, a timeline of your good habits, a weekly chart, pets and styles, the hat shop and all settings, in a native macOS-style window.
+<img src="docs/studio.png" alt="Pip's room with today's rings and timeline, next to the five styles: Soft, Flat, Outline, Blocky and Pixel" width="100%">
 
-<img src="docs/room.png" alt="Pip's room: today's status, activity rings and a timeline" width="100%">
+## Getting started
 
-## Install
+**Windows.** Run `Pip-Windows-setup.exe`. Pip isn't signed yet, so Windows may show a blue SmartScreen box. Click *More info*, then *Run anyway*.
 
-**Windows 10 / 11:** run `Pip-Windows-setup.exe`. Pip isn't signed yet, so if SmartScreen appears, click **More info → Run anyway**.
+**Mac.** Open `Pip-Mac.dmg` and drag Pip into Applications. The first time, right-click Pip and choose *Open*.
 
-**Mac (Apple silicon):** open `Pip-Mac.dmg` and drag Pip to Applications. The first time, right-click Pip and choose **Open**.
+From then on Pip lives in the corner of your screen and in the menu bar. Drag it wherever you like, click it for a pat and right-click it for the menu. Pip's room has your day, the hat shop and every setting.
 
-Pip then lives in the corner of your screen and in the menu bar / system tray. **Drag** it anywhere, **click** it for a pat, **hover** over it for buttons, **right-click** it for the menu.
+## Make it yours
 
-On a Mac, Pip asks once to "control" Safari or Chrome. That only lets it read the address of the open tab so it can spot reels. Without it, Pip only sees app names.
+You decide how often Pip asks for water and how many glasses make a good day, how long until it wants an eye break, when your bedtime is, which apps count as doomscrolling and how many minutes it takes before Pip gets angry. Out of the box that last one is ten.
 
-## Private by design
+## Your data stays with you
 
-No account, no internet connection, no tracking. Your settings and numbers stay in one small file on your computer.
+Pip works offline. There's no account and nothing is sent anywhere: your numbers live in one small file on your own computer. On a Mac, Pip asks once for permission to read the open tab in Safari or Chrome, so it can tell Reels apart from work.
 
 <details>
 <summary><b>For developers</b></summary>
 
 <br>
 
-Pip is a [Tauri 2](https://tauri.app) app: a **Rust** core with the pets drawn in HTML, CSS and SVG by the system's own web view, which keeps the installers around 2 MB.
+Pip is a [Tauri 2](https://tauri.app) app. The core is written in Rust, and the pets are drawn with HTML, CSS and SVG in the system's own web view, which keeps the download around 2 MB.
 
 | Part | Where |
 |---|---|
-| Moods, timers, doomscroll rules, stars, hats, saving | `src-tauri/src/brain.rs` |
+| Moods, timers, doomscroll rules, stars and hats | `src-tauri/src/brain.rs` |
 | Which app or website is in front | `src-tauri/src/activity.rs` |
 | Windows, tray menu, shortcut, start at login | `src-tauri/src/main.rs` |
-| Blocky + pixel pets | `src/characters.js`, `src/extras.js` |
+| Blocky and pixel pets | `src/characters.js`, `src/extras.js` |
 | Soft, Flat and Outline pets | `src/vector.js` |
-| Pet window / Pip's room | `src/index.html`, `src/app.js` / `src/room.html`, `src/room.js` |
+| Pet window and Pip's room | `src/index.html`, `src/app.js`, `src/room.html`, `src/room.js` |
+| README artwork | `tools/board.html`, rendered by `tools/press.sh` |
 
 ```sh
 npm install
 npm run dev                   # run Pip with live reload
 npm run build                 # installer for this computer
 cd src-tauri && cargo test    # the brain's rules
-./tools/press.sh              # re-render the README images
+./tools/press.sh              # redraw the README images
 ```
 
-Open `src/index.html` in a browser to work on the art without building. Try `?pet=monkey&style=soft&reason=angry`.
+Open `src/index.html` in a browser to work on the pets without building, for example `?pet=monkey&style=soft&reason=angry`.
 
-**Windows installer from a Mac:** `brew install llvm lld nsis`, `cargo install cargo-xwin`, `rustup target add x86_64-pc-windows-msvc`, then
+To build the Windows installer on a Mac, install `llvm`, `lld` and `nsis` with Homebrew, `cargo-xwin` with Cargo and the `x86_64-pc-windows-msvc` target with rustup, then run
 `PATH="/opt/homebrew/opt/llvm/bin:/opt/homebrew/opt/lld/bin:$PATH" npx tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc`.
-The `build` workflow in Actions builds Mac, Windows and Linux at once.
+The `build` workflow under Actions builds Mac, Windows and Linux in one go.
 
 </details>
 
 ## License
 
-MIT. Made by **Abdullah Zafar**. All characters are original.
+MIT. Designed and built by Abdullah Zafar. Every character is original.
