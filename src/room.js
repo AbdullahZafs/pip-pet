@@ -58,8 +58,8 @@ function render(){
   // week
   const D=days(),bars=(el,val,col,fmt)=>{const vs=D.map(val),mx=Math.max(1,...vs);
     $(el).innerHTML=D.map((d,i)=>`<div class="bar ${d.date===t.date?'today':''}" style="--c:${col}"><b>${fmt?fmt(vs[i]):vs[i]}</b><i style="height:${Math.round(vs[i]/mx*90)}px"></i><small>${dayName(d.date)}</small></div>`).join('')};
-  bars('wkWater',d=>d.water,'#5bb8f5');bars('wkScreen',d=>+(d.screen_secs/3600).toFixed(1),'#9b87f5');
-  bars('wkDoom',d=>Math.round(d.doom_secs/60),'#ff8fb8');bars('wkStars',d=>d.stars,'#ffcf2e');
+  bars('wkWater',d=>d.water,'var(--blue)');bars('wkScreen',d=>+(d.screen_secs/3600).toFixed(1),'var(--purple)');
+  bars('wkDoom',d=>Math.round(d.doom_secs/60),'var(--pink)');bars('wkStars',d=>d.stars,'var(--yellow)');
 
   // pets
   $('petGrid').innerHTML=ORDER.map(id=>`<button class="pet ${id===st.character?'on':''}" data-pet="${id}"><img src="${big(sprite(id,'happy'),3)}" alt=""><b>${C[id].name}</b><small>${C[id].kind}</small></button>`).join('');
