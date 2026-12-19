@@ -24,13 +24,11 @@ body:hover .bar{opacity:1;translate:0 0;pointer-events:auto}
 .bar button{border:0;background:transparent;border-radius:8px;width:32px;height:28px;display:grid;place-items:center;color:#3a3a3c;cursor:default;transition:background .14s,color .14s,transform .14s cubic-bezier(.23,1,.32,1)}
 .bar .ic{width:17px;height:17px}
 .bar button[data-act=drink]{color:#007aff}
-.bar button:hover{background:rgba(0,0,0,.07)}
 .bar button:active{transform:scale(.97)}
 
 @media (prefers-color-scheme:dark){
   .bubble{background:rgba(44,44,46,.93);color:#f5f5f7;box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.4)}
   .bar{background:rgba(44,44,46,.9);box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.4)}
-  .bar button:hover{background:rgba(255,255,255,.1)}
   .bar button{color:#e5e5ea}.bar button[data-act=drink]{color:#0a84ff}
   html .eyering circle{fill:#2c2c2e}html .eyering b{color:#f5f5f7}html .eyering .track{stroke:#3a3a3c}html .eyering .arc{fill:none}
 }

@@ -12,13 +12,13 @@
   <div class="drag" data-tauri-drag-region></div>
   <nav id="nav">
     <span class="glide" id="glide"></span>
-    <button data-tab="today"><i style="--t:#ff3b30" data-ic="sun"></i>Today</button>
-    <button data-tab="week"><i style="--t:#007aff" data-ic="chart"></i>This Week</button>
-    <button data-tab="pets"><i style="--t:#ff2d55" data-ic="paw"></i>Pets &amp; Look</button>
-    <button data-tab="hats"><i style="--t:#ff9f0a" data-ic="crown"></i>Hat Shop</button>
-    <button data-tab="reminders"><i style="--t:#34c759" data-ic="bell"></i>Reminders</button>
-    <button data-tab="doom"><i style="--t:#af52de" data-ic="phoneoff"></i>Doomscrolling</button>
-    <button data-tab="help"><i style="--t:#8e8e93" data-ic="help"></i>Help</button>
+    <button data-tab="today"><i data-ic="sun"></i>Today</button>
+    <button data-tab="week"><i data-ic="chart"></i>This Week</button>
+    <button data-tab="pets"><i data-ic="paw"></i>Pets &amp; Look</button>
+    <button data-tab="hats"><i data-ic="bag"></i>Hat Shop</button>
+    <button data-tab="reminders"><i data-ic="bell"></i>Reminders</button>
+    <button data-tab="doom"><i data-ic="phoneoff"></i>Doomscrolling</button>
+    <button data-tab="help"><i data-ic="help"></i>Help</button>
   </nav>
   <div class="profile">
     <img id="meImg" alt="">
@@ -41,19 +41,23 @@
     <div class="hero">
       <div class="petslot scene" data-slot></div>
       <div class="status">
-        <span class="pill" id="pill"><i></i><span id="pillText">All good</span></span>
+        <span class="state" id="pill"><i></i><span id="pillText">All good</span></span>
         <h2 id="headline">Everything's good</h2>
         <p id="subline"></p>
         <div class="actions">
-          <button class="btn primary big" data-do="drink"><span data-ic="drop"></span>Log a glass</button>
-          <button class="btn big" data-do="eye"><span data-ic="eye"></span>Eye break</button>
-          <button class="btn big" data-do="break"><span data-ic="stretch"></span>Stretch</button>
-          <div class="pop">
-            <button class="btn big icon" id="snoozeBtn" title="Snooze reminders"><span data-ic="moon"></span></button>
-            <div class="menu" id="snoozeMenu" hidden>
-              <small>Snooze reminders</small>
-              <button data-snooze="30">30 minutes</button><button data-snooze="60">1 hour</button><button data-snooze="120">2 hours</button><button data-snooze="1440">Until tomorrow</button>
-              <button data-snooze="0" id="unsnooze">Turn reminders back on</button>
+          <button class="btn primary" id="mainAct" data-do="drink"></button>
+          <div class="group" role="toolbar">
+            <button data-do="drink" title="Log a glass of water" data-ic="drop"></button>
+            <button data-do="eye" title="Start a 20-second eye break" data-ic="eye"></button>
+            <button data-do="break" title="I stretched" data-ic="stretch"></button>
+            <span class="sep"></span>
+            <div class="pop">
+              <button id="snoozeBtn" title="Snooze reminders" data-ic="moonzzz"></button>
+              <div class="menu" id="snoozeMenu" hidden>
+                <small>Snooze reminders</small>
+                <button data-snooze="30">30 minutes</button><button data-snooze="60">1 hour</button><button data-snooze="120">2 hours</button><button data-snooze="1440">Until tomorrow</button>
+                <button data-snooze="0" id="unsnooze">Turn reminders back on</button>
+              </div>
             </div>
           </div>
         </div>
@@ -61,11 +65,11 @@
     </div>
 
     <div class="tiles">
-      <div class="card ringcard" data-tilt>
+      <div class="card ringcard">
         <svg class="rings" viewBox="0 0 120 120" id="rings"></svg>
         <ul class="legend" id="legend"></ul>
       </div>
-      <div class="card stack" data-tilt>
+      <div class="card stack">
         <div class="metric"><span class="mi" style="--t:#5e5ce6" data-ic="monitor"></span><div><small>Screen time</small><b id="sScreen" class="num">0m</b></div></div>
         <div class="metric"><span class="mi" style="--t:#af52de" data-ic="phoneoff"></span><div class="grow"><small>Scrolling <span id="doomOf"></span></small><b id="sDoom" class="num">0m</b>
           <div class="meter"><i id="doomBar"></i></div></div></div>
@@ -115,7 +119,7 @@
     <header class="pane"><h1>Hat Shop</h1><span class="date"><span data-ic="star" class="tiny"></span> <b id="starCount2">0</b> to spend</span></header>
     <div class="split">
       <div class="hats" id="hatGrid"></div>
-      <div class="sticky"><div class="card preview"><div class="petslot tall" data-slot></div><p class="caption" id="tryLine">Hover a hat to try it on.</p></div>
+      <div class="sticky"><div class="card preview"><div class="petslot tall" data-slot></div><p class="caption" id="tryLine">Click a hat to try it on.</p></div>
         <p class="hint">Every glass of water, eye break, stretch or closed doomscroll app earns a star. Hats are yours forever.</p></div>
     </div>
   </section>
@@ -125,25 +129,25 @@
     <header class="pane"><h1>Reminders</h1></header>
     <h4>Water</h4>
     <div class="card form">
-      <label><span class="lead"><i style="--t:#007aff" data-ic="drop"></i>Remind me every</span><select id="fWater"></select></label>
-      <label><span class="lead"><i style="--t:#007aff" data-ic="check"></i>Daily goal</span><select id="fGoal"></select></label>
+      <label><span>Remind me every</span><select id="fWater"></select></label>
+      <label><span>Daily goal</span><select id="fGoal"></select></label>
     </div>
     <h4>Eyes</h4>
     <div class="card form">
-      <label><span class="lead"><i style="--t:#34c759" data-ic="eye"></i>Eye break after</span><select id="fEye"></select></label>
+      <label><span>Eye break after</span><select id="fEye"></select></label>
       <p class="foot">Looking away for 20 seconds counts by itself. Eye doctors recommend 20-20-20: every 20 minutes, look 20 feet away for 20 seconds.</p>
     </div>
     <h4>Sleep</h4>
     <div class="card form">
-      <label><span class="lead"><i style="--t:#5e5ce6" data-ic="moon"></i>Bedtime reminder</span><input type="checkbox" id="fBedOn"></label>
-      <label><span class="lead"><i style="--t:#5e5ce6" data-ic="clock"></i>Bedtime</span><input type="time" id="fBed"></label>
-      <label><span class="lead"><i style="--t:#ff9f0a" data-ic="sun"></i>I wake up at</span><input type="time" id="fWake"></label>
+      <label><span>Bedtime reminder</span><input type="checkbox" id="fBedOn"></label>
+      <label><span>Bedtime</span><input type="time" id="fBed"></label>
+      <label><span>I wake up at</span><input type="time" id="fWake"></label>
     </div>
     <h4>General</h4>
     <div class="card form">
-      <label><span class="lead"><i style="--t:#ff2d55" data-ic="sound"></i>Soft sounds</span><input type="checkbox" id="fSound"></label>
-      <label><span class="lead"><i style="--t:#af52de" data-ic="magic"></i>Little tricks when all is well</span><input type="checkbox" id="fTricks"></label>
-      <label><span class="lead"><i style="--t:#8e8e93" data-ic="power"></i>Open Pip when the computer starts</span><input type="checkbox" id="fAuto"></label>
+      <label><span>Soft sounds</span><input type="checkbox" id="fSound"></label>
+      <label><span>Little tricks when all is well</span><input type="checkbox" id="fTricks"></label>
+      <label><span>Open Pip when the computer starts</span><input type="checkbox" id="fAuto"></label>
     </div>
   </section>
 
@@ -155,8 +159,8 @@
       <div class="meter wide"><i id="dBar"></i><span class="tick" id="dTick"></span></div>
     </div>
     <div class="card form">
-      <label><span class="lead"><i style="--t:#af52de" data-ic="phoneoff"></i>Notice doomscrolling</span><input type="checkbox" id="fDoomOn"></label>
-      <label><span class="lead"><i style="--t:#af52de" data-ic="clock"></i>Get sad after</span><select id="fDoomMin"></select></label>
+      <label><span>Notice doomscrolling</span><input type="checkbox" id="fDoomOn"></label>
+      <label><span>Get sad after</span><select id="fDoomMin"></select></label>
     </div>
     <h4>Sites and apps that count</h4>
     <div class="card">
@@ -171,12 +175,12 @@
   <section data-panel="help" hidden>
     <header class="pane"><h1>Help</h1></header>
     <div class="helpgrid">
-      <div class="card" data-tilt><span class="mi" style="--t:#007aff" data-ic="drop"></span><h3>Thirsty</h3><p>No water for a while. Log a glass, or press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>W</kbd> anywhere.</p></div>
-      <div class="card" data-tilt><span class="mi" style="--t:#34c759" data-ic="eye"></span><h3>Tired eyes</h3><p>Lots of screen time. Look away for 20 seconds, or click the pet for a guided break.</p></div>
-      <div class="card" data-tilt><span class="mi" style="--t:#5e5ce6" data-ic="moon"></span><h3>Yawning</h3><p>Past your bedtime. Much later, the pet gets sad about it.</p></div>
-      <div class="card" data-tilt><span class="mi" style="--t:#af52de" data-ic="phoneoff"></span><h3>Sad</h3><p>Too long on a doomscroll site. Close it and the pet cheers. It never dies or shames you.</p></div>
-      <div class="card" data-tilt><span class="mi" style="--t:#ff9f0a" data-ic="hat"></span><h3>Stars</h3><p>Every good habit earns one. Spend them in the Hat Shop.</p></div>
-      <div class="card" data-tilt><span class="mi" style="--t:#8e8e93" data-ic="power"></span><h3>Private</h3><p>No account, no internet. Everything stays in one small file on this computer.</p></div>
+      <div class="card"><span class="mi" style="--t:#007aff" data-ic="drop"></span><h3>Thirsty</h3><p>No water for a while. Log a glass, or press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>W</kbd> anywhere.</p></div>
+      <div class="card"><span class="mi" style="--t:#34c759" data-ic="eye"></span><h3>Tired eyes</h3><p>Lots of screen time. Look away for 20 seconds, or click the pet for a guided break.</p></div>
+      <div class="card"><span class="mi" style="--t:#5e5ce6" data-ic="moon"></span><h3>Yawning</h3><p>Past your bedtime. Much later, the pet gets sad about it.</p></div>
+      <div class="card"><span class="mi" style="--t:#af52de" data-ic="phoneoff"></span><h3>Sad</h3><p>Too long on a doomscroll site. Close it and the pet cheers. It never dies or shames you.</p></div>
+      <div class="card"><span class="mi" style="--t:#ff9f0a" data-ic="hat"></span><h3>Stars</h3><p>Every good habit earns one. Spend them in the Hat Shop.</p></div>
+      <div class="card"><span class="mi" style="--t:#8e8e93" data-ic="power"></span><h3>Private</h3><p>No account, no internet. Everything stays in one small file on this computer.</p></div>
     </div>
     <p class="hint">Drag the pet anywhere. Click it for a pat. Right-click it, or use the menu bar icon, for the menu. Pip 0.3 · Atika Labs</p>
   </section>

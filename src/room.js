@@ -16,10 +16,9 @@ const big=(c,f)=>{const s=mk(c.width*f,c.height*f),x=s.getContext('2d');x.imageS
 const save=patch=>invoke('save_settings',{patch}).then(refresh).catch(e=>toast('x','Could not save: '+e));
 function toast(icon,t){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';document.body.appendChild(el)}
   el.innerHTML=ic(icon)+'<span></span>';el.lastChild.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2200)}
-/* numbers count up to their new value */
+/* numbers: set directly (calm, professional) */
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function countTo(el,to,fmt){fmt=fmt||(v=>Math.round(v));const from=+(el.dataset.v||0);el.dataset.v=to;if(from===to||calm){el.textContent=fmt(to);return}
-  const t0=performance.now(),d=700;(function step(t){const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(to-from)*e);if(k<1)requestAnimationFrame(step)})(t0)}
+function countTo(el,to,fmt){fmt=fmt||(v=>Math.round(v));el.textContent=fmt(to)}
 
 /* ---------- tabs, with a gliding highlight ---------- */
 function showTab(t){
@@ -88,6 +87,9 @@ function render(){
   document.querySelector('.hero').style.setProperty('--state',R.c);$('pill').style.setProperty('--state',R.c);
   $('pillText').textContent=R.pill;$('headline').textContent=R.head();$('subline').textContent=R.sub(c.name);
   $('unsnooze').hidden=!snoozed;
+  const MAIN={tired:['eye','eye','Start eye break'],bedtime:['moonzzz','sleep','Snooze until morning'],late:['moonzzz','sleep','Snooze until morning']}[S.reason]||['drop','drink','Log a glass'];
+  const ma=$('mainAct');if(ma.dataset.k!==MAIN[1]){ma.dataset.k=MAIN[1];ma.innerHTML=ic(MAIN[0])+'<span>'+MAIN[2]+'</span>';ma.dataset.do=MAIN[1]}
+  document.querySelectorAll('.group [data-do]').forEach(b=>b.hidden=b.dataset.do===MAIN[1]);
 
   // rings: water, eye breaks, stretches
   const RINGS=[{k:'Water',v:t.water,g:st.water_goal,c:'var(--blue)',r:52},{k:'Eye breaks',v:t.eye_breaks,g:6,c:'var(--green)',r:38},{k:'Stretches',v:t.stretches,g:4,c:'var(--orange)',r:24}];
@@ -154,8 +156,7 @@ function renderPets(){
     return `<button class="ground ${img?'':'none'}" data-ground="${k}" title="${G.name}" ${img?`style="background-image:url(${img})"`:''}>${img?'':ic('x')}</button>`}).join('');
   document.querySelectorAll('.ground').forEach(b=>b.classList.toggle('on',b.dataset.ground===st.ground));
 }
-$('petGrid').addEventListener('mouseover',e=>{const b=e.target.closest('.pet');if(b&&tryPet!==b.dataset.pet){tryPet=b.dataset.pet;$('petAbout').textContent=C[tryPet].about;drawPet()}});
-$('petGrid').addEventListener('mouseleave',()=>{tryPet=null;renderPets();drawPet()});
+
 
 let hatKey='';
 function renderHats(){
@@ -168,8 +169,9 @@ function renderHats(){
       S.stars>=p?`<button class="btn primary" data-buy="${h}">Buy</button>`:`<button class="btn" disabled>${p-S.stars} more</button>`;
     return `<div class="hat ${wear?'wearing':''}" data-tilt data-try="${h}"><div class="pic"><img src="${hatURL(h,7)}" alt=""></div><b>${HAT_INFO[h].name}</b>${own?`<span class="owned">${ic('check')}Yours</span>`:`<span class="price">${ic('star')}${p}</span>`}${btn}</div>`}).join('');
 }
-$('hatGrid').addEventListener('mouseover',e=>{const h=e.target.closest('.hat');if(!h)return;const v=h.dataset.try||null;if(tryHat!==v){tryHat=v;$('tryLine').textContent=v?`Trying on the ${HAT_INFO[v].name.toLowerCase()}.`:'No hat.';drawPet()}});
-$('hatGrid').addEventListener('mouseleave',()=>{tryHat=undefined;$('tryLine').textContent='Hover a hat to try it on.';drawPet()});
+$('hatGrid').addEventListener('click',e=>{if(e.target.closest('button'))return;const h=e.target.closest('.hat');if(!h)return;const v=h.dataset.try||null;
+  tryHat=tryHat===v?undefined:v;document.querySelectorAll('.hat').forEach(x=>x.classList.toggle('trying',tryHat!==undefined&&(x.dataset.try||null)===tryHat));
+  $('tryLine').textContent=tryHat===undefined?'Click a hat to try it on.':tryHat?`Trying on the ${HAT_INFO[tryHat].name.toLowerCase()}.`:'Without a hat.';drawPet()});
 
 function fill(id,opts,val,label){const el=$(id);if(!opts.includes(val))opts=opts.concat(val).sort((a,b)=>a-b);
   el.innerHTML=opts.map(v=>`<option value="${v}" ${v===val?'selected':''}>${label(v)}</option>`).join('')}
@@ -195,6 +197,7 @@ document.addEventListener('click',e=>{
   if(b.id==='snoozeBtn'){sm.hidden=!sm.hidden;return}
   if(d.do==='drink')invoke('drank_water').then(()=>{toast('drop','Glass logged. +1 star');refresh()});
   if(d.do==='break')invoke('took_break').then(()=>{toast('stretch','Nice stretch. +1 star');refresh()});
+  if(d.do==='sleep')invoke('snooze',{minutes:1440}).then(()=>{toast('moonzzz','Goodnight. Reminders are off until morning');refresh()});
   if(d.do==='eye'){invoke('start_eye_break');toast('eye','Look far away. Your pet is counting to 20')}
   if(d.snooze!==undefined){sm.hidden=true;invoke('snooze',{minutes:+d.snooze}).then(()=>{toast('moon',+d.snooze?'Reminders snoozed':'Reminders are back on');refresh()})}
   if(d.pet){tryPet=null;save({character:d.pet})}
@@ -255,13 +258,13 @@ const ROOM_SKY={day:['#7cc8ff','#b6e2ff'],evening:['#ff9f6e','#ffd28a'],night:['
 function buildRoom(){
   const t=S.today,st=S.settings,tod=timeOfDay(),R=g(view,'','room');
   stage.parentNode.dataset.time=tod;document.querySelector('.hero').dataset.time=tod;
-  const W=['#efe6fb','#e3d6f5'];
+  const W=['#f1eee9','#e9e5de'];
   // floor: wooden planks
   const planks=tex(44,44,(x,w,h)=>{for(let y=0;y<h;y++){const row=Math.floor(y/4),c=row%2?['#d9a066','#cf9358']:['#e3ad72','#d89d60'];
     for(let i=0;i<w;i++){px(x,i,y,rnd(i,y,7)<.22?c[1]:c[0]);if(y%4===0||(i+row*13)%22===0)px(x,i,y,'#bd8449')}}});
   box(R,[0,-.75,0],[22,1.5,22],['#c98c52','#b97f46'],{top:planks});
   // two walls with a baseboard
-  const wall=tex(22,16,(x,w,h)=>{noise(x,w,h,W[0],W[1],5,.15);for(let i=0;i<w;i++){px(x,i,h-1,'#d4c4ee')}});
+  const wall=tex(22,16,(x,w,h)=>{noise(x,w,h,W[0],W[1],5,.15);for(let i=0;i<w;i++){px(x,i,h-1,'#ddd6cb')}});
   box(R,[0,8,-11.5],[22,16,1],W,{front:wall});
   box(R,[-11.5,8,0],[1,16,22],W,{right:wall});
   // window: the sky follows the real time of day
@@ -280,11 +283,11 @@ function buildRoom(){
   // bed (back left)
   box(R,[-7,.6,-6],[7.4,1.2,10.4],['#c98c52','#b97f46']);
   box(R,[-7,1.7,-6],[7,1,10],['#ffffff','#f2f2f6']);
-  box(R,[-7,2.3,-3.6],[7.2,.35,5.4],['#ff9ec4','#ff86b6'],{top:tex(8,6,(x)=>{noise(x,8,6,'#ff9ec4','#ff86b6',9,.3);for(let i=0;i<8;i+=2)px(x,i,2,'#ffd6e6')})});
+  box(R,[-7,2.3,-3.6],[7.2,.35,5.4],['#9fb4cf','#93a9c6'],{top:tex(8,6,(x)=>noise(x,8,6,'#9fb4cf','#93a9c6',9,.25))});
   box(R,[-7,2.6,-9.4],[5,1,2.2],['#ffffff','#f4f4f8']);
   box(R,[-10.6,3.5,-6],[.8,5,10.4],['#c98c52','#b97f46']);
   // rug under the pet
-  box(R,[1.5,.06,2.5],[11,.12,9],['#cdbdff','#c1afff'],{top:tex(11,9,(x,w,h)=>{noise(x,w,h,'#cdbdff','#c1afff',4,.2);for(let i=0;i<w;i++){px(x,i,0,'#ffb3cd');px(x,i,h-1,'#ffb3cd')}for(let j=0;j<h;j++){px(x,0,j,'#ffb3cd');px(x,w-1,j,'#ffb3cd')}})});
+  box(R,[1.5,.06,2.5],[11,.12,9],['#e2dcd2','#d9d2c6'],{top:tex(11,9,(x,w,h)=>noise(x,w,h,'#e2dcd2','#d9d2c6',4,.2))});
   // a glass that fills with today's water
   const lvl=Math.min(1,t.water/Math.max(1,st.water_goal)),wh=Math.max(.15,3.4*lvl);
   box(R,[8,.1+wh/2,6],[2,wh,2],['rgba(64,160,255,.9)','rgba(48,140,240,.9)']);
@@ -295,31 +298,16 @@ function buildRoom(){
   // shelf on the back wall with the hats you own
   box(R,[-4,12,-10.3],[9,.5,1.8],['#c98c52','#b97f46']);
   S.hats.slice(0,4).forEach((h,i)=>{const hg=g(R,`translate3d(${(-7.4+i*2.3)*U}px,${-12.25*U}px,${-10.3*U}px) scale3d(.32,.32,.32)`);if(HAT_INFO[h])HAT_INFO[h].b(hg,8)});
-  // star counter frame on the left wall
-  const fr=tex(6,6,(x)=>{noise(x,6,6,'#fff8e1','#fff1c4',3,.2);grid(x,1,1,['..X..','.XXX.','XXXXX','.X.X.'],{X:'#ffcf2e'})});
-  box(R,[-10.85,10,3],[.2,4,4],['#c98c52','#b97f46'],{right:fr});
   // naps in bed when you're away or it's bedtime
   if(['away','late','bedtime'].includes(S.reason)){const bed=g(view,`translate3d(${-7*U}px,${-2.25*U}px,${-5.2*U}px) rotateY(20deg) scale3d(.56,.56,.56)`);bed.appendChild(ANIM)}
   else{const spot=g(view,`translate3d(${1.5*U}px,0px,${2.5*U}px) scale3d(.72,.72,.72)`);spot.appendChild(ANIM)}  // keep the pet in front of the room
 }
 
-/* drag to turn the room; it sways gently on its own */
+/* drag to turn the room */
 let baseRy=-26,roomDrag=null,dragMoved=false;
 stage.addEventListener('pointerdown',e=>{if(!stage.parentNode.classList.contains('scene'))return;roomDrag={x:e.clientX,y:e.clientY,ry:baseRy,rx};dragMoved=false;stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(!roomDrag)return;const dx=e.clientX-roomDrag.x,dy=e.clientY-roomDrag.y;if(Math.abs(dx)+Math.abs(dy)>4)dragMoved=true;
-  baseRy=Math.max(-75,Math.min(15,roomDrag.ry+dx*.4));rx=Math.max(-38,Math.min(-4,roomDrag.rx-dy*.25))});
+  baseRy=Math.max(-75,Math.min(15,roomDrag.ry+dx*.4));rx=Math.max(-38,Math.min(-4,roomDrag.rx-dy*.25));ry=baseRy;applyView()});
 stage.addEventListener('pointerup',()=>{roomDrag=null});
 stage.addEventListener('click',e=>{if(dragMoved){e.stopImmediatePropagation();dragMoved=false}},true);
-(function sway(t){if(stage.parentNode&&stage.parentNode.classList&&stage.parentNode.classList.contains('scene')&&!calm){ry=baseRy+(roomDrag?0:Math.sin(t/2600)*4);applyView()}requestAnimationFrame(sway)})(0);
 
-/* ---------- cards lean toward the mouse ---------- */
-let tiltEl=null;
-document.addEventListener('pointermove',e=>{
-  const el=calm?null:e.target.closest('[data-tilt]');
-  if(tiltEl&&tiltEl!==el){tiltEl.classList.remove('tilting');tiltEl.style.transform='';tiltEl=null}
-  if(!el)return;tiltEl=el;const r=el.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
-  const k=Math.min(6,1200/Math.max(r.width,r.height));
-  el.classList.add('tilting');el.style.transform=`perspective(800px) rotateX(${(-dy*k).toFixed(2)}deg) rotateY(${(dx*k).toFixed(2)}deg) translateZ(0)`;
-  el.style.setProperty('--mx',((dx+.5)*100).toFixed(1)+'%');el.style.setProperty('--my',((dy+.5)*100).toFixed(1)+'%');
-});
-document.addEventListener('pointerleave',()=>{if(tiltEl){tiltEl.classList.remove('tilting');tiltEl.style.transform='';tiltEl=null}});
