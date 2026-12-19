@@ -40,8 +40,11 @@ kbd{font:500 11px var(--font);border-radius:5px;padding:1px 6px;background:var(-
 .drag{position:absolute;top:0;left:0;right:0;height:46px;z-index:0}
 
 /* ---------- floating sidebar ---------- */
-aside{position:relative;flex:none;width:226px;margin:8px 0 8px 8px;padding:46px 8px 10px;display:flex;flex-direction:column;
-  background:var(--side);border-radius:18px;box-shadow:inset 0 0 0 .5px var(--side-line)}
+aside{position:relative;flex:none;width:224px;padding:52px 10px 12px;display:flex;flex-direction:column;
+  background:var(--side);box-shadow:inset -.5px 0 0 var(--side-line)}
+html[data-os=mac],html[data-os=mac] body{background:transparent}
+html[data-os=mac] aside{background:transparent}
+main{background:var(--win)}
 nav{position:relative;display:flex;flex-direction:column;gap:1px}
 nav button{all:unset;position:relative;z-index:1;display:flex;align-items:center;gap:10px;height:30px;padding:0 10px;border-radius:9px;font:400 13px var(--font);color:var(--text);cursor:default}
 nav button i{display:grid;place-items:center;width:18px;color:var(--soft);transition:color .2s var(--ease)}
@@ -95,6 +98,9 @@ section:not([hidden]){animation:fade .2s var(--ease)}
 .petslot.scene .stage3d{perspective:1100px;cursor:grab}
 .petslot.scene .stage3d:active{cursor:grabbing}
 .petslot.scene .view{top:66%}
+.petslot.vec .view,.petslot.vec.tall .view{top:90%}
+.petslot.scene.vec{height:230px}
+.petslot.vec .bubble{top:6px}
 .lampglow{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,220,140,.4),rgba(255,200,110,0) 70%)}
 .status{padding:26px 0}
 .state{display:inline-flex;align-items:center;gap:7px;font:600 12px var(--font);color:var(--soft)}
@@ -198,6 +204,7 @@ h4.first{margin-top:0}
 .hat.wearing{box-shadow:inset 0 0 0 2px var(--accent)}
 .hat .pic{height:56px;display:grid;place-items:center;color:var(--faint)}
 .hat .pic img{image-rendering:pixelated;max-height:48px;max-width:88px}
+.hat .pic img[src*=svg]{image-rendering:auto;width:60px;height:48px;max-width:none}
 .hat b{font:600 13px var(--font)}
 .hat .price{font-size:12px;color:var(--soft);display:flex;align-items:center;gap:3px}
 .hat .price .ic{width:11px;height:11px}

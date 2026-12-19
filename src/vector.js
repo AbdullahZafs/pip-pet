@@ -146,16 +146,16 @@ function vectorPet(id,mood,style,hat){
     if(style==='outline'){if(ex.spot)return `<${tag} ${a} fill="#fff" stroke="${INK}" stroke-width="2.6"/>`;
       return `<${tag} ${a} fill="${hexMix(c,'#ffffff',.78)}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"${cls}${clipAttr}/>`}
     // glass
-    return `<${tag} ${a} fill="${c}" fill-opacity=".42" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6"${cls}${clipAttr}/>`;
+    return `<${tag} ${a} fill="${hexMix(c,'#ffffff',.35)}" fill-opacity=".6" stroke="#ffffff" stroke-opacity=".9" stroke-width="1.8"${cls}${clipAttr}/>`;
   }
   const shadow=style==='outline'?`<ellipse cx="100" cy="184" rx="52" ry="5" fill="${INK}" opacity=".12"/>`:`<ellipse cx="100" cy="184" rx="56" ry="7" fill="#000" opacity="${style==='glass'?.08:.13}"/>`;
   const sheen=style==='glass'?`<ellipse cx="78" cy="78" rx="34" ry="14" transform="rotate(-24 78 78)" fill="#fff" opacity=".45"/>`:style==='soft'?'':'';
   const blurDef=style==='glass'?`<filter id="${uid}f"><feGaussianBlur stdDeviation=".3"/></filter>`:'';
   return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="vsvg v-${style}"><defs>${defs.join('')}${blurDef}</defs>${shadow}<g>${out}</g>${sheen}<g>${vFace(def.face,mood)}</g></svg>`;
 }
-const vecURL=(id,mood,style,hat)=>'data:image/svg+xml;utf8,'+encodeURIComponent(vectorPet(id,mood,style,hat));
+const vecURL=(id,mood,style,hat)=>'data:image/svg+xml;utf8,'+encodeURIComponent(vectorPet(id,mood,style,hat).replace('<svg ','<svg width="200" height="200" '));
 function vecHatURL(id,style){const a={x:100,y:150,w:110},parts=vHat(id,a).map(p=>p.length===3?p.concat([{}]):p);
   const body=parts.map(([tag,at,c,ex])=>{const s=Object.entries(at).map(([k,v])=>`${k}="${v}"`).join(' ');
     if(ex&&ex.line)return `<${tag} ${s} fill="none" stroke="${c}" stroke-width="${ex.line}" stroke-linecap="round"/>`;
     return style==='outline'?`<${tag} ${s} fill="${hexMix(c,'#ffffff',.78)}" stroke="${INK}" stroke-width="4"/>`:style==='glass'?`<${tag} ${s} fill="${c}" fill-opacity=".45" stroke="#fff" stroke-width="2"/>`:`<${tag} ${s} fill="${c}"/>`}).join('');
-  return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg viewBox="0 20 200 160" xmlns="http://www.w3.org/2000/svg">${body}</svg>`)}
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg viewBox="0 20 200 160" width="200" height="160" xmlns="http://www.w3.org/2000/svg">${body}</svg>`)}

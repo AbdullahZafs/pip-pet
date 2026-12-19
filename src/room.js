@@ -53,7 +53,8 @@ function drawPet(){
   if(!S||!stage.parentNode.matches('[data-slot]'))return;
   const st=S.settings,tall=stage.parentNode.classList.contains('tall');
   const scene=stage.parentNode.classList.contains('scene')&&st.style==='blocky';
-  const want={id:tryPet||st.character,style:st.style,ground:scene?'none':st.ground,size:tall?'l':'m',hat:tryHat!==undefined?tryHat:st.hat,
+  const vec=VSTYLES.includes(st.style);stage.parentNode.classList.toggle('vec',vec);
+  const want={id:tryPet||st.character,style:st.style,ground:scene?'none':st.ground,size:tall&&!vec?'l':'m',hat:tryHat!==undefined?tryHat:st.hat,
     room:scene?[S.today.water,st.water_goal,S.hats.join(),timeOfDay(),S.reason==='away'||S.reason==='late'||S.reason==='bedtime'].join('|'):''};
   const key=JSON.stringify(want);
   if(key!==petKey){petKey=key;cur=C[want.id]?want.id:'bee';Object.assign(PET,{style:want.style,ground:want.ground,size:want.size,hat:want.hat});cancelTrick();build();if(scene){buildRoom();rx=-16;baseRy=-32}else{rx=-12;baseRy=-26}ry=baseRy;applyView()}
@@ -119,7 +120,7 @@ function renderTimeline(){
   const st=S.settings,ev=S.today.events||[],now=new Date();
   const key=ev.length+'|'+now.getHours()+':'+Math.floor(now.getMinutes()/5)+'|'+st.wake+'|'+st.bedtime;if(key===tlKey)return;tlKey=key;
   const seen=tlSeen;tlSeen=ev.length;
-  const start=new Date(now);start.setHours(Math.min(st.wake[0],now.getHours()),0,0,0);
+  const start=new Date(now);start.setHours(st.wake[0],0,0,0); // the day starts when you wake up
   const endH=st.bedtime?(st.bedtime[0]<6?24:Math.max(st.bedtime[0]+1,now.getHours()+1)):24;
   const end=new Date(now);if(endH>=24)end.setHours(23,59,0,0);else end.setHours(endH,0,0,0);
   const span=end-start,x=ts=>Math.max(0,Math.min(100,(ts*1000-start)/span*100));
@@ -247,7 +248,7 @@ function fake(cmd,args){
     const q=new URLSearchParams(location.search);
     window._F={reason:q.get('reason')||'thirsty',doom_site:null,mins_since_water:72,screen_mins_since_break:12,doom_mins:16,snooze_until:0,stars:11,hats:['party','beanie'],
       hat_prices:[['party',3],['beanie',5],['flowers',8],['cap',10],['chef',12],['crown',15],['headphones',18],['wizard',20]],
-      settings:{character:q.get('pet')||'bee',style:'blocky',ground:'grass',size:'m',hat:'party',water_min:60,water_goal:8,eye_min:20,bedtime:[23,30],wake:[7,0],doom_on:true,doom_min:15,
+      settings:{character:q.get('pet')||'bee',style:q.get('style')||'blocky',ground:'grass',size:'m',hat:'party',water_min:60,water_goal:8,eye_min:20,bedtime:[23,30],wake:[7,0],doom_on:true,doom_min:15,
         doom_sites:['tiktok','instagram','facebook','reddit','twitter.com','//x.com',' / x','youtube.com/shorts','snapchat'],sound:true,autostart:true,tricks:true},
       today:{date:new Date().toISOString().slice(0,10),water:5,eye_breaks:4,stretches:2,escapes:1,stars:8,doom_secs:1260,screen_secs:21000,
         events:[['08:40','water'],['10:05','eye'],['10:50','water'],['12:30','stretch'],['13:10','water'],['14:45','eye'],['15:20','escape'],['16:00','water'],['17:35','eye'],['18:10','stretch'],['18:30','water'],['19:05','eye']].map(([t,k])=>{const d=new Date();const[h,m]=t.split(':');d.setHours(+h,+m,0,0);return [Math.floor(d/1000),k]})},
