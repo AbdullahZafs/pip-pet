@@ -62,14 +62,14 @@ function drawPet(){
   const m=MOOD_OF[S.reason]||'happy';if(m!==mood||!bubble.textContent)setMood(m,false,pick(C[cur].lines[m]));
 }
 function markTrick(){}
-const TRICKS_BY={billo:TRICKS,bee:BEE_TRICKS,flower:FLOWER_TRICKS};
+const TRICKS_BY={billo:TRICKS,bee:BEE_TRICKS,flower:FLOWER_TRICKS,ninja:NINJA_TRICKS};
 async function trick(id){
   const set=PET.style!=='blocky'||!TRICKS_BY[cur]?GENERIC_TRICKS:TRICKS_BY[cur];if(!set[id]||!ANIM||busy)return;
   const tk=++trickTok;busy=true;clearFx();stage.className='stage3d m-trick';
   try{await set[id].run(tk)}catch(e){return}
   if(tk!==trickTok)return;resetRig();ANIM.getAnimations().forEach(a=>a.cancel());busy=false;setMood(mood,false);
 }
-const danceId=()=>PET.style!=='blocky'||!TRICKS_BY[cur]?'dance':cur==='bee'?'waggle':cur==='billo'?'zoomies':'bloom';
+const danceId=()=>PET.style!=='blocky'||!TRICKS_BY[cur]?'dance':cur==='bee'?'waggle':cur==='billo'?'zoomies':cur==='ninja'?ninjaDance():'bloom';
 stage.addEventListener('click',()=>{if(busy)return;clearTimeout(loveTimer);setMood('love',true);loveTimer=setTimeout(()=>setMood(baseMood),2400)});
 setInterval(()=>{if(!busy&&S&&S.reason==='happy'&&S.settings.tricks&&!document.hidden&&tryHat===undefined&&!tryPet){const ids=Object.keys(PET.style!=='blocky'||!TRICKS_BY[cur]?GENERIC_TRICKS:TRICKS_BY[cur]).filter(t=>!['water','knock'].includes(t));trick(pick(ids))}},30000);
 

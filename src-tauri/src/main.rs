@@ -26,7 +26,7 @@ use tauri_plugin_global_shortcut::ShortcutState;
 
 const WATER_SHORTCUT: &str = "Ctrl+Alt+W";
 
-const PETS: [(&str, &str); 12] = [
+const PETS: [(&str, &str); 13] = [
     ("bee", "🐝 Honey the bee"),
     ("flower", "🌸 Petal the flower"),
     ("pip", "☁️ Pip the marshmallow"),
@@ -39,6 +39,7 @@ const PETS: [(&str, &str); 12] = [
     ("orbit", "🪐 Orbit the space critter"),
     ("monkey", "🐒 Coco the cheeky monkey"),
     ("dragon", "🐉 Ember the little dragon"),
+    ("ninja", "🥷 Plum the ninja owl"),
 ];
 
 type BrainState = Mutex<Brain>;

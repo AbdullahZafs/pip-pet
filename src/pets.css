@@ -125,3 +125,10 @@
 .v-earL,.v-earR{transform-box:fill-box;transform-origin:50% 100%}
 .m-party .v-earL,.m-love .v-earL{animation:vear .3s ease-in-out infinite alternate}.m-party .v-earR,.m-love .v-earR{animation:vear .3s ease-in-out infinite alternate-reverse}
 @keyframes vear{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+
+/* Plum's scarf ripples behind */
+.scarf{animation:scarf var(--sc,1.5s) ease-in-out var(--sd,0s) infinite alternate}
+@keyframes scarf{from{transform:rotateX(-5deg) rotateY(-9deg)}to{transform:rotateX(16deg) rotateY(9deg)}}
+.m-party,.m-trick{--sc:.4s}.m-angry{--sc:.25s}
+.m-sad .scarf,.m-sleeping .scarf{animation:none;transform:rotateX(24deg)}
+@media (prefers-reduced-motion:reduce){.scarf{animation:none}}

@@ -62,7 +62,7 @@ const ORDER=['bee','flower','pip','cup','mano','billo'];
 /* ---------- faces ---------- */
 function drawMood(ctx,cfg,m){
   const {w,ey,my}=cfg,L=Math.floor(w/2)-3,R=Math.ceil(w/2)+1,cx=w/2,PK=cfg.blush;
-  const eye=(x,y)=>{px(ctx,x,y,D);px(ctx,x+1,y,D);px(ctx,x,y+1,D);px(ctx,x+1,y+1,D);px(ctx,x,y,WH)};
+  const eye=(x,y)=>{px(ctx,x,y,D);px(ctx,x+1,y,D);px(ctx,x,y+1,D);px(ctx,x+1,y+1,D);px(ctx,x,y,cfg.glint||WH)};
   const blush=()=>{px(ctx,L-1,ey+2,PK);px(ctx,R+2,ey+2,PK)};
   const smile=()=>{px(ctx,cx-2,my,D);px(ctx,cx+1,my,D);px(ctx,cx-1,my+1,D);px(ctx,cx,my+1,D)};
   const H='#ff4f8b';

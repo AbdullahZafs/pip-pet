@@ -41,9 +41,9 @@ function chime(kind){
 }
 
 /* ---------- tricks + dances ---------- */
-const TRICKS_BY={billo:TRICKS,bee:BEE_TRICKS,flower:FLOWER_TRICKS};
+const TRICKS_BY={billo:TRICKS,bee:BEE_TRICKS,flower:FLOWER_TRICKS,ninja:NINJA_TRICKS};
 const trickSet=()=>PET.style!=='blocky'?GENERIC_TRICKS:(TRICKS_BY[cur]||GENERIC_TRICKS);
-const refsReady=()=>!!ANIM&&(PET.style!=='blocky'||!TRICKS_BY[cur]||(cur==='billo'?!!RIG:cur==='bee'?!!BEE:!!FL));
+const refsReady=()=>!!ANIM&&(PET.style!=='blocky'||!TRICKS_BY[cur]||(cur==='billo'?!!RIG:cur==='bee'?!!BEE:cur==='ninja'?!!NJ:!!FL));
 function markTrick(){}
 async function runTrick(id){
   const set=trickSet();if(!set[id]||!refsReady())return false;
@@ -57,6 +57,7 @@ function danceFor(kind){
   if(PET.style!=='blocky')return 'dance';
   if(cur==='bee')return 'waggle';
   if(cur==='billo')return kind==='escape'?'knock':'zoomies';
+  if(cur==='ninja')return ninjaDance(kind);
   if(cur==='flower')return kind==='water'?'water':'bloom';
   return 'dance';
 }
@@ -167,7 +168,7 @@ document.getElementById('bar').addEventListener('click',e=>{
 /* ---------- start ---------- */
 (async function start(){
   const s=await invoke('get_state');applyState(s,true);showState(true);
-  if(!TAURI){const q=new URLSearchParams(location.search);if(q.get('nobubble'))bubble.style.display='none';if(q.get('still'))state.settings.tricks=false;if(q.get('mood'))setTimeout(()=>{celebrating=true;setMood(q.get('mood'),true)},300);if(q.get('do')==='drink')setTimeout(()=>invoke('drank_water'),400);if(q.get('do')==='eye')setTimeout(startEyeBreak,400);return}
+  if(!TAURI){const q=new URLSearchParams(location.search);if(q.get('nobubble'))bubble.style.display='none';if(q.get('still'))state.settings.tricks=false;if(q.get('mood'))setTimeout(()=>{celebrating=true;setMood(q.get('mood'),true)},300);if(q.get('trick'))setTimeout(()=>runTrick(q.get('trick')),400);if(q.get('do')==='drink')setTimeout(()=>invoke('drank_water'),400);if(q.get('do')==='eye')setTimeout(startEyeBreak,400);return}
   const {listen}=TAURI.event;
   listen('pet-state',e=>applyState(e.payload));
   listen('celebrate',e=>celebrate(e.payload.kind,e.payload.state));
