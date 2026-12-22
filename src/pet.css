@@ -8,10 +8,14 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;user-selec
 body{font:600 14px/1.3 "Pixelify Sans",system-ui,sans-serif;color:#3a2b3f}
 
 /* speech bubble + floating icons */
-.bubble{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:5;pointer-events:none;width:max-content;max-width:calc(100vw - 20px);text-align:center;
+.bubble{position:absolute;left:50%;bottom:var(--bub,calc(100% - 42px));transform:translateX(-50%);z-index:5;pointer-events:none;width:max-content;max-width:calc(100vw - 20px);text-align:center;
   font:600 13px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI",system-ui,sans-serif;color:#1d1d1f;
   background:#ffffff;
-  border-radius:12px;padding:7px 12px;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 6px 18px rgba(0,0,0,.16);transition:opacity .2s,translate .25s cubic-bezier(.23,1,.32,1)}
+  border-radius:12px;padding:7px 12px;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 6px 18px rgba(0,0,0,.16);transition:opacity .2s,bottom .25s cubic-bezier(.23,1,.32,1),translate .25s cubic-bezier(.23,1,.32,1)}
+/* jumping about: move the bubble up out of the way */
+.m-trick .bubble,.m-party .bubble{bottom:calc(100% - 56px)}
+/* opened in a big browser window: keep everything the size of the real pet window */
+#stage{margin:auto;max-width:400px;max-height:453px}
 .bubble:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-6px;width:12px;height:12px;background:inherit;border-radius:0 0 3px 0;transform:rotate(45deg);
   z-index:-1}
 .bubble.hide{opacity:0;translate:0 5px}

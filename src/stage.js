@@ -7,7 +7,16 @@ const PET={style:'blocky',ground:'lilac',size:'m',hat:null};
 let pixImg=null,vecEl=null;
 
 function applyView(){view.style.transform=PET.style!=='blocky'?'none':`rotateX(${rx}deg) rotateY(${ry}deg)`}
-function build(){
+/* where the pet's head is, so the pet window can keep the bubble right above it (pet.css) */
+function placeBubble(){
+  let top=Infinity;ANIM.querySelectorAll('.face,.vecpet svg>g').forEach(e=>{const r=e.getBoundingClientRect();if(r.height)top=Math.min(top,r.top)});
+  if(pixImg){const c=pixelPet(cur,'happy',PET.hat),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,r=pixImg.getBoundingClientRect();
+    let i=3;while(i<d.length&&!d[i])i+=4;top=r.top+Math.floor(i/4/c.width)*r.height/c.height} // first drawn row
+  const s=stage.getBoundingClientRect();if(top===Infinity||!s.height)return;
+  stage.style.setProperty('--bub',Math.round(Math.min(s.height-56,s.bottom-top+20))+'px');
+}
+function build(){buildPet();placeBubble()}
+function buildPet(){
   U={s:7,m:9,l:12}[PET.size]||9;view.innerHTML='';seedN=1;RIG=null;BEE=null;FL=null;ANIM=null;pixImg=null;vecEl=null;faceEl=null;
   document.body.dataset.style=PET.style;
   if(PET.style==='pixel'){buildPixel();applyView();return}
